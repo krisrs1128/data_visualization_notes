@@ -9,7 +9,7 @@ execute:
     echo: true
     message: false
     warning: false
-    cache: false
+    cache: true
     eval: true
 ---
 
@@ -479,7 +479,7 @@ the block below you can see where we got the images from.
         "https://datasets-server.huggingface.co/rows?",
         "dataset=huggan%2Fwikiart&config=default&split=train"
     )
-    offsets <- c(0, 2500, 5000, 7500)
+    offsets <- c(1000, 2000, 3000, 4000)
     rows_per_page <- 60
 
     pages <- map(offsets, \(offset) {
@@ -853,14 +853,14 @@ DuckDB database by factor label when build our visualizations later.
         return pd.concat(result, ignore_index=True)
     ```
 
-    Let's apply this to 5000 random articles from the news collection. We again use
-    a caching pattern to avoid recomputing this step if it's already been done
-    before.
+    Let's apply this to 10K random articles from the news collection. We again
+    use a caching pattern to avoid recomputing this step if it's already been
+    done before.
 
     ```{r}
     #| label: pythia-articles-r
     ag_news_sae <- ag_news_all |>
-        slice_sample(n = 5000) |>
+        slice_sample(n = 10000) |>
         mutate(article_id = row_number())
 
     # this step is slow, so try reading from a previous run
@@ -886,7 +886,7 @@ of the total is concentrated in one topic, we will call that factor pure.
     ```{r}
     #| label: sae-factor-summary-r
     n_factors <- 1000
-    min_articles <- 20
+    min_articles <- 50
 
     factor_summary <- scores_long |>
         left_join(select(ag_news_sae, article_id, section), by = "article_id") |>

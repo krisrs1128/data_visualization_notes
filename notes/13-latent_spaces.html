@@ -278,7 +278,7 @@ window.Quarto = {
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>rows_url <span class="op">=</span> (</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://datasets-server.huggingface.co/rows?"</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dataset=huggan</span><span class="sc">%2F</span><span class="st">wikiart&amp;config=default&amp;split=train&amp;offset=0&amp;length=2"</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dataset=huggan</span><span class="sc">%2F</span><span class="st">wikiart&amp;config=default&amp;split=train&amp;offset=0&amp;length=1"</span></span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>row <span class="op">=</span> requests.get(rows_url).json()[<span class="st">"rows"</span>][<span class="dv">0</span>][<span class="st">"row"</span>]</span>
 <span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> requests.get(row[<span class="st">"image"</span>][<span class="st">"src"</span>])</span>
@@ -290,7 +290,7 @@ window.Quarto = {
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="13-latent_spaces_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="13-latent_spaces_files/figure-html/painting-load-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -450,26 +450,26 @@ window.Quarto = {
 <li><p>Our visualization above doesn’t really tell us what it is that’s different between the clusters. We can create an interactive version where brushing the article shows the associated text.</p></li>
 </ol>
 <div id="polysemy-vgplot-setup" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb29" data-startfrom="395" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 394;"><span id="cb29-395"><a href="#cb29-395" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> (p) <span class="kw">=&gt;</span> <span class="kw">new</span> <span class="fu">URL</span>(<span class="vs">`data/</span><span class="sc">${</span>p<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="bu">document</span><span class="op">.</span><span class="at">baseURI</span>)<span class="op">.</span><span class="at">href</span></span>
-<span id="cb29-396"><a href="#cb29-396" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-397"><a href="#cb29-397" aria-hidden="true" tabindex="-1"></a>vg <span class="op">=</span> {</span>
-<span id="cb29-398"><a href="#cb29-398" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> vg <span class="op">=</span> <span class="cf">await</span> <span class="im">import</span>(<span class="st">"https://cdn.jsdelivr.net/npm/@uwdata/vgplot@0.19.0/+esm"</span>)<span class="op">;</span></span>
-<span id="cb29-399"><a href="#cb29-399" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> wasm <span class="op">=</span> <span class="cf">await</span> vg<span class="op">.</span><span class="fu">wasmConnector</span>()<span class="op">;</span></span>
-<span id="cb29-400"><a href="#cb29-400" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">coordinator</span>()<span class="op">.</span><span class="fu">databaseConnector</span>(wasm)<span class="op">;</span></span>
-<span id="cb29-401"><a href="#cb29-401" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> vg<span class="op">.</span><span class="fu">coordinator</span>()<span class="op">.</span><span class="fu">exec</span>([</span>
-<span id="cb29-402"><a href="#cb29-402" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"polysemy_scores"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"polysemy_scores.csv"</span>))<span class="op">,</span></span>
-<span id="cb29-403"><a href="#cb29-403" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"painting_map"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"painting_map.csv"</span>))<span class="op">,</span></span>
-<span id="cb29-404"><a href="#cb29-404" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_umap_articles"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_umap_articles.csv"</span>))<span class="op">,</span></span>
-<span id="cb29-405"><a href="#cb29-405" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_scores"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_scores.csv"</span>))<span class="op">,</span></span>
-<span id="cb29-406"><a href="#cb29-406" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_articles"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_articles.csv"</span>))<span class="op">,</span></span>
-<span id="cb29-407"><a href="#cb29-407" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Same as left_join(sae_scores, sae_articles, by = "article_id") in R, computed when queried.</span></span>
-<span id="cb29-408"><a href="#cb29-408" aria-hidden="true" tabindex="-1"></a>    <span class="vs">`CREATE VIEW sae_article_scores AS</span></span>
-<span id="cb29-409"><a href="#cb29-409" aria-hidden="true" tabindex="-1"></a><span class="vs">      SELECT * FROM sae_scores JOIN sae_articles USING (article_id)`</span></span>
-<span id="cb29-410"><a href="#cb29-410" aria-hidden="true" tabindex="-1"></a>  ])<span class="op">;</span></span>
-<span id="cb29-411"><a href="#cb29-411" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">;</span></span>
-<span id="cb29-412"><a href="#cb29-412" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb29-413"><a href="#cb29-413" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-414"><a href="#cb29-414" aria-hidden="true" tabindex="-1"></a>factor_labels <span class="op">=</span> <span class="cf">await</span> <span class="fu">fetch</span>(<span class="fu">path</span>(<span class="st">"sae_factor_labels.json"</span>))<span class="op">.</span><span class="fu">then</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="fu">json</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb29" data-startfrom="402" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 401;"><span id="cb29-402"><a href="#cb29-402" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> (p) <span class="kw">=&gt;</span> <span class="kw">new</span> <span class="fu">URL</span>(<span class="vs">`data/</span><span class="sc">${</span>p<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="bu">document</span><span class="op">.</span><span class="at">baseURI</span>)<span class="op">.</span><span class="at">href</span></span>
+<span id="cb29-403"><a href="#cb29-403" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-404"><a href="#cb29-404" aria-hidden="true" tabindex="-1"></a>vg <span class="op">=</span> {</span>
+<span id="cb29-405"><a href="#cb29-405" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> vg <span class="op">=</span> <span class="cf">await</span> <span class="im">import</span>(<span class="st">"https://cdn.jsdelivr.net/npm/@uwdata/vgplot@0.19.0/+esm"</span>)<span class="op">;</span></span>
+<span id="cb29-406"><a href="#cb29-406" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> wasm <span class="op">=</span> <span class="cf">await</span> vg<span class="op">.</span><span class="fu">wasmConnector</span>()<span class="op">;</span></span>
+<span id="cb29-407"><a href="#cb29-407" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">coordinator</span>()<span class="op">.</span><span class="fu">databaseConnector</span>(wasm)<span class="op">;</span></span>
+<span id="cb29-408"><a href="#cb29-408" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> vg<span class="op">.</span><span class="fu">coordinator</span>()<span class="op">.</span><span class="fu">exec</span>([</span>
+<span id="cb29-409"><a href="#cb29-409" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"polysemy_scores"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"polysemy_scores.csv"</span>))<span class="op">,</span></span>
+<span id="cb29-410"><a href="#cb29-410" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"painting_map"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"painting_map.csv"</span>))<span class="op">,</span></span>
+<span id="cb29-411"><a href="#cb29-411" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_umap_articles"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_umap_articles.csv"</span>))<span class="op">,</span></span>
+<span id="cb29-412"><a href="#cb29-412" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_scores"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_scores.csv"</span>))<span class="op">,</span></span>
+<span id="cb29-413"><a href="#cb29-413" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">loadCSV</span>(<span class="st">"sae_articles"</span><span class="op">,</span> <span class="fu">path</span>(<span class="st">"sae_articles.csv"</span>))<span class="op">,</span></span>
+<span id="cb29-414"><a href="#cb29-414" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Same as left_join(sae_scores, sae_articles, by = "article_id") in R, computed when queried.</span></span>
+<span id="cb29-415"><a href="#cb29-415" aria-hidden="true" tabindex="-1"></a>    <span class="vs">`CREATE VIEW sae_article_scores AS</span></span>
+<span id="cb29-416"><a href="#cb29-416" aria-hidden="true" tabindex="-1"></a><span class="vs">      SELECT * FROM sae_scores JOIN sae_articles USING (article_id)`</span></span>
+<span id="cb29-417"><a href="#cb29-417" aria-hidden="true" tabindex="-1"></a>  ])<span class="op">;</span></span>
+<span id="cb29-418"><a href="#cb29-418" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">;</span></span>
+<span id="cb29-419"><a href="#cb29-419" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-420"><a href="#cb29-420" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-421"><a href="#cb29-421" aria-hidden="true" tabindex="-1"></a>factor_labels <span class="op">=</span> <span class="cf">await</span> <span class="fu">fetch</span>(<span class="fu">path</span>(<span class="st">"sae_factor_labels.json"</span>))<span class="op">.</span><span class="fu">then</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="fu">json</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="polysemy-vgplot-setup-1">
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -493,36 +493,36 @@ window.Quarto = {
 </div>
 </div>
 <div id="polysemy-brush" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30" data-startfrom="419" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 418;"><span id="cb30-419"><a href="#cb30-419" aria-hidden="true" tabindex="-1"></a>polysemy_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
-<span id="cb30-420"><a href="#cb30-420" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-421"><a href="#cb30-421" aria-hidden="true" tabindex="-1"></a>vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
-<span id="cb30-422"><a href="#cb30-422" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">plot</span>(</span>
-<span id="cb30-423"><a href="#cb30-423" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">dot</span>(</span>
-<span id="cb30-424"><a href="#cb30-424" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"polysemy_scores"</span>)<span class="op">,</span></span>
-<span id="cb30-425"><a href="#cb30-425" aria-hidden="true" tabindex="-1"></a>      {</span>
-<span id="cb30-426"><a href="#cb30-426" aria-hidden="true" tabindex="-1"></a>        <span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span></span>
-<span id="cb30-427"><a href="#cb30-427" aria-hidden="true" tabindex="-1"></a>        <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span></span>
-<span id="cb30-428"><a href="#cb30-428" aria-hidden="true" tabindex="-1"></a>        <span class="dt">fill</span><span class="op">:</span> <span class="st">"section"</span><span class="op">,</span></span>
-<span id="cb30-429"><a href="#cb30-429" aria-hidden="true" tabindex="-1"></a>        <span class="dt">r</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span></span>
-<span id="cb30-430"><a href="#cb30-430" aria-hidden="true" tabindex="-1"></a>        <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.65</span></span>
-<span id="cb30-431"><a href="#cb30-431" aria-hidden="true" tabindex="-1"></a>      }</span>
-<span id="cb30-432"><a href="#cb30-432" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
-<span id="cb30-433"><a href="#cb30-433" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">intervalXY</span>({ <span class="dt">as</span><span class="op">:</span> polysemy_brush })<span class="op">,</span></span>
-<span id="cb30-434"><a href="#cb30-434" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">colorLegend</span>()<span class="op">,</span></span>
-<span id="cb30-435"><a href="#cb30-435" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"UMAP 1"</span>)<span class="op">,</span></span>
-<span id="cb30-436"><a href="#cb30-436" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"UMAP 2"</span>)<span class="op">,</span></span>
-<span id="cb30-437"><a href="#cb30-437" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
-<span id="cb30-438"><a href="#cb30-438" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">500</span>)</span>
-<span id="cb30-439"><a href="#cb30-439" aria-hidden="true" tabindex="-1"></a>  )<span class="op">,</span></span>
-<span id="cb30-440"><a href="#cb30-440" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">table</span>({</span>
-<span id="cb30-441"><a href="#cb30-441" aria-hidden="true" tabindex="-1"></a>    <span class="dt">from</span><span class="op">:</span> <span class="st">"polysemy_scores"</span><span class="op">,</span></span>
-<span id="cb30-442"><a href="#cb30-442" aria-hidden="true" tabindex="-1"></a>    <span class="dt">filterBy</span><span class="op">:</span> polysemy_brush<span class="op">,</span></span>
-<span id="cb30-443"><a href="#cb30-443" aria-hidden="true" tabindex="-1"></a>    <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">700</span><span class="op">,</span></span>
-<span id="cb30-444"><a href="#cb30-444" aria-hidden="true" tabindex="-1"></a>    <span class="dt">height</span><span class="op">:</span> <span class="dv">250</span><span class="op">,</span></span>
-<span id="cb30-445"><a href="#cb30-445" aria-hidden="true" tabindex="-1"></a>    <span class="dt">columns</span><span class="op">:</span> [<span class="st">"section"</span><span class="op">,</span> <span class="st">"text"</span>]<span class="op">,</span></span>
-<span id="cb30-446"><a href="#cb30-446" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> {<span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="dv">600</span>}</span>
-<span id="cb30-447"><a href="#cb30-447" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb30-448"><a href="#cb30-448" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30" data-startfrom="426" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 425;"><span id="cb30-426"><a href="#cb30-426" aria-hidden="true" tabindex="-1"></a>polysemy_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
+<span id="cb30-427"><a href="#cb30-427" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-428"><a href="#cb30-428" aria-hidden="true" tabindex="-1"></a>vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
+<span id="cb30-429"><a href="#cb30-429" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">plot</span>(</span>
+<span id="cb30-430"><a href="#cb30-430" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">dot</span>(</span>
+<span id="cb30-431"><a href="#cb30-431" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"polysemy_scores"</span>)<span class="op">,</span></span>
+<span id="cb30-432"><a href="#cb30-432" aria-hidden="true" tabindex="-1"></a>      {</span>
+<span id="cb30-433"><a href="#cb30-433" aria-hidden="true" tabindex="-1"></a>        <span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span></span>
+<span id="cb30-434"><a href="#cb30-434" aria-hidden="true" tabindex="-1"></a>        <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span></span>
+<span id="cb30-435"><a href="#cb30-435" aria-hidden="true" tabindex="-1"></a>        <span class="dt">fill</span><span class="op">:</span> <span class="st">"section"</span><span class="op">,</span></span>
+<span id="cb30-436"><a href="#cb30-436" aria-hidden="true" tabindex="-1"></a>        <span class="dt">r</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span></span>
+<span id="cb30-437"><a href="#cb30-437" aria-hidden="true" tabindex="-1"></a>        <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.65</span></span>
+<span id="cb30-438"><a href="#cb30-438" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb30-439"><a href="#cb30-439" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
+<span id="cb30-440"><a href="#cb30-440" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">intervalXY</span>({ <span class="dt">as</span><span class="op">:</span> polysemy_brush })<span class="op">,</span></span>
+<span id="cb30-441"><a href="#cb30-441" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">colorLegend</span>()<span class="op">,</span></span>
+<span id="cb30-442"><a href="#cb30-442" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"UMAP 1"</span>)<span class="op">,</span></span>
+<span id="cb30-443"><a href="#cb30-443" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"UMAP 2"</span>)<span class="op">,</span></span>
+<span id="cb30-444"><a href="#cb30-444" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
+<span id="cb30-445"><a href="#cb30-445" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">500</span>)</span>
+<span id="cb30-446"><a href="#cb30-446" aria-hidden="true" tabindex="-1"></a>  )<span class="op">,</span></span>
+<span id="cb30-447"><a href="#cb30-447" aria-hidden="true" tabindex="-1"></a>  vg<span class="op">.</span><span class="fu">table</span>({</span>
+<span id="cb30-448"><a href="#cb30-448" aria-hidden="true" tabindex="-1"></a>    <span class="dt">from</span><span class="op">:</span> <span class="st">"polysemy_scores"</span><span class="op">,</span></span>
+<span id="cb30-449"><a href="#cb30-449" aria-hidden="true" tabindex="-1"></a>    <span class="dt">filterBy</span><span class="op">:</span> polysemy_brush<span class="op">,</span></span>
+<span id="cb30-450"><a href="#cb30-450" aria-hidden="true" tabindex="-1"></a>    <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">700</span><span class="op">,</span></span>
+<span id="cb30-451"><a href="#cb30-451" aria-hidden="true" tabindex="-1"></a>    <span class="dt">height</span><span class="op">:</span> <span class="dv">250</span><span class="op">,</span></span>
+<span id="cb30-452"><a href="#cb30-452" aria-hidden="true" tabindex="-1"></a>    <span class="dt">columns</span><span class="op">:</span> [<span class="st">"section"</span><span class="op">,</span> <span class="st">"text"</span>]<span class="op">,</span></span>
+<span id="cb30-453"><a href="#cb30-453" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> {<span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="dv">600</span>}</span>
+<span id="cb30-454"><a href="#cb30-454" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb30-455"><a href="#cb30-455" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="polysemy-brush-1">
 <div id="ojs-cell-2-1" data-nodetype="declaration">
@@ -546,7 +546,7 @@ window.Quarto = {
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://datasets-server.huggingface.co/rows?"</span>,</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dataset=huggan%2Fwikiart&amp;config=default&amp;split=train"</span></span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>offsets <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2500</span>, <span class="dv">5000</span>, <span class="dv">7500</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>offsets <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1000</span>, <span class="dv">2000</span>, <span class="dv">3000</span>, <span class="dv">4000</span>)</span>
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>rows_per_page <span class="ot">&lt;-</span> <span class="dv">60</span></span>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>pages <span class="ot">&lt;-</span> <span class="fu">map</span>(offsets, \(offset) {</span>
@@ -562,16 +562,16 @@ window.Quarto = {
 <pre><code># A tibble: 240 × 5
       id url                                                  artist genre style
    &lt;int&gt; &lt;chr&gt;                                                &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;
- 1     0 https://datasets-server.huggingface.co/cached-asset… Vince… Land… Real…
- 2     1 https://datasets-server.huggingface.co/cached-asset… Rembr… Reli… Baro…
- 3     2 https://datasets-server.huggingface.co/cached-asset… Paul … Port… Post…
- 4     3 https://datasets-server.huggingface.co/cached-asset… Pierr… Genr… Impr…
- 5     4 https://datasets-server.huggingface.co/cached-asset… Ivan … Unkn… Roma…
- 6     5 https://datasets-server.huggingface.co/cached-asset… Boris… Genr… Art …
- 7     6 https://datasets-server.huggingface.co/cached-asset… Vince… Unkn… Real…
- 8     7 https://datasets-server.huggingface.co/cached-asset… Ivan … Land… Roma…
- 9     8 https://datasets-server.huggingface.co/cached-asset… Albre… Reli… Nort…
-10     9 https://datasets-server.huggingface.co/cached-asset… John … Port… Real…
+ 1  1000 https://datasets-server.huggingface.co/cached-asset… Pierr… Unkn… Impr…
+ 2  1001 https://datasets-server.huggingface.co/cached-asset… John … Port… Real…
+ 3  1002 https://datasets-server.huggingface.co/cached-asset… Rapha… Unkn… Art …
+ 4  1003 https://datasets-server.huggingface.co/cached-asset… Rembr… Reli… Baro…
+ 5  1004 https://datasets-server.huggingface.co/cached-asset… Pierr… Port… Impr…
+ 6  1005 https://datasets-server.huggingface.co/cached-asset… Vince… Reli… Post…
+ 7  1006 https://datasets-server.huggingface.co/cached-asset… Ivan … Land… Real…
+ 8  1007 https://datasets-server.huggingface.co/cached-asset… Paul … Port… Post…
+ 9  1008 https://datasets-server.huggingface.co/cached-asset… Claud… Port… Real…
+10  1009 https://datasets-server.huggingface.co/cached-asset… Claud… Stil… Impr…
 # ℹ 230 more rows</code></pre>
 </div>
 </div>
@@ -581,16 +581,16 @@ window.Quarto = {
 <pre><code># A tibble: 240 × 10
    success status_code resumefrom url   destfile error type  modified           
    &lt;lgl&gt;         &lt;dbl&gt;      &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;chr&gt; &lt;chr&gt; &lt;dttm&gt;             
- 1 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 2 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-25 08:36:39
- 3 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 4 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 5 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 6 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 7 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 8 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
- 9 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
-10 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 14:14:41
+ 1 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-29 00:23:56
+ 2 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-26 20:12:06
+ 3 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 08:05:07
+ 4 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-27 07:57:55
+ 5 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-28 01:37:26
+ 6 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-28 01:37:26
+ 7 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-28 01:37:26
+ 8 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-24 18:00:55
+ 9 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-28 01:37:26
+10 TRUE            200          0 http… /Users/… &lt;NA&gt;  bina… 2026-11-24 18:00:55
 # ℹ 230 more rows
 # ℹ 2 more variables: time &lt;dbl&gt;, headers &lt;list&gt;</code></pre>
 </div>
@@ -660,18 +660,18 @@ window.Quarto = {
 <span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>embedding[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           [,1]       [,2]       [,3]       [,4]       [,5]     [,6]      [,7]
-[1,] -1.4813602  0.8786142 -2.9003305 -0.1747160 -0.1639895 3.349945 -3.262459
-[2,]  0.2426298 -1.5555226  2.0469728  0.3857819 -2.0865064 3.154836 -1.736080
-[3,] -3.5588326 -1.3178899  0.9547176  0.2238536 -2.5114155 2.073426 -4.399749
-[4,] -1.7574358 -1.8365548  2.9221354 -3.8921728 -1.6060555 3.105889 -1.788124
-[5,]  1.9740559  0.6066458 -0.5555227  1.4218166  1.6170752 1.114888 -2.797310
-           [,8]     [,9]      [,10]
-[1,] -4.1144338 4.874944  0.2363325
-[2,] -0.8658294 3.330692 -1.3061361
-[3,]  2.5374348 1.884607 -3.1080234
-[4,]  1.2467120 3.885203 -3.5053039
-[5,] -0.6682650 3.402954  1.3868699</code></pre>
+<pre><code>          [,1]       [,2]       [,3]       [,4]       [,5]      [,6]       [,7]
+[1,] -2.268669 -1.5993692 -0.9964402 -1.5075612 -0.2686898 3.6463039 -1.6692802
+[2,] -2.657149 -2.8926382 -2.6923296  1.1630864 -0.7593870 2.1602266 -0.8621579
+[3,] -2.811806 -0.6448817  0.3239435 -0.9803098 -0.3596816 1.1696727 -0.2117596
+[4,] -5.280141 -3.5729263 -2.3634257  0.4564588 -1.4786118 0.9730272 -3.1305833
+[5,] -1.527655 -1.6488569 -2.1436353  1.9357288 -2.0120325 1.4717133 -4.2909169
+          [,8]      [,9]      [,10]
+[1,] 2.7774997 2.9250174 -4.1658921
+[2,] 0.6545832 0.8059860 -0.7443196
+[3,] 2.6748803 2.9929070 -3.7533007
+[4,] 2.0605619 0.6272078 -3.4801223
+[5,] 1.4871039 2.3158925 -4.4914103</code></pre>
 </div>
 </div></li>
 <li><p>We can apply our exact same dimensionality reduction ideas to create a UMAP of these high-dimensional representations.</p>
@@ -728,40 +728,40 @@ window.Quarto = {
 <li><p>Alternatively we can use coordinated views. On the left we have the original scatter plot and as we hover within the neighborhood of a new painting, the associated display panel updates. The advantage is that now the painting can be shown at larger size. The downside is that we lose the context about the original images.</p></li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44" data-startfrom="685" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 684;"><span id="cb44-685"><a href="#cb44-685" aria-hidden="true" tabindex="-1"></a>painting_map_plot <span class="op">=</span> {</span>
-<span id="cb44-686"><a href="#cb44-686" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> hovered <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">single</span>({<span class="dt">empty</span><span class="op">:</span> <span class="kw">true</span>})<span class="op">;</span></span>
-<span id="cb44-687"><a href="#cb44-687" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> map <span class="op">=</span> vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"painting_map"</span>)<span class="op">;</span></span>
-<span id="cb44-688"><a href="#cb44-688" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-689"><a href="#cb44-689" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> vg<span class="op">.</span><span class="fu">hconcat</span>(</span>
-<span id="cb44-690"><a href="#cb44-690" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">plot</span>(</span>
-<span id="cb44-691"><a href="#cb44-691" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">image</span>(map<span class="op">,</span> {</span>
-<span id="cb44-692"><a href="#cb44-692" aria-hidden="true" tabindex="-1"></a>                <span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span></span>
-<span id="cb44-693"><a href="#cb44-693" aria-hidden="true" tabindex="-1"></a>                <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span></span>
-<span id="cb44-694"><a href="#cb44-694" aria-hidden="true" tabindex="-1"></a>                <span class="dt">src</span><span class="op">:</span> <span class="st">"path"</span><span class="op">,</span></span>
-<span id="cb44-695"><a href="#cb44-695" aria-hidden="true" tabindex="-1"></a>                <span class="dt">width</span><span class="op">:</span> <span class="dv">28</span><span class="op">,</span></span>
-<span id="cb44-696"><a href="#cb44-696" aria-hidden="true" tabindex="-1"></a>                <span class="dt">height</span><span class="op">:</span> <span class="dv">28</span><span class="op">,</span></span>
-<span id="cb44-697"><a href="#cb44-697" aria-hidden="true" tabindex="-1"></a>                <span class="dt">opacity</span><span class="op">:</span> <span class="fl">0.8</span></span>
-<span id="cb44-698"><a href="#cb44-698" aria-hidden="true" tabindex="-1"></a>            })<span class="op">,</span></span>
-<span id="cb44-699"><a href="#cb44-699" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">nearest</span>({<span class="dt">as</span><span class="op">:</span> hovered})</span>
-<span id="cb44-700"><a href="#cb44-700" aria-hidden="true" tabindex="-1"></a>        )<span class="op">,</span></span>
-<span id="cb44-701"><a href="#cb44-701" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">plot</span>(</span>
-<span id="cb44-702"><a href="#cb44-702" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">image</span>(</span>
-<span id="cb44-703"><a href="#cb44-703" aria-hidden="true" tabindex="-1"></a>                vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"painting_map"</span><span class="op">,</span> {<span class="dt">filterBy</span><span class="op">:</span> hovered})<span class="op">,</span></span>
-<span id="cb44-704"><a href="#cb44-704" aria-hidden="true" tabindex="-1"></a>                {</span>
-<span id="cb44-705"><a href="#cb44-705" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">x</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
-<span id="cb44-706"><a href="#cb44-706" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">y</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
-<span id="cb44-707"><a href="#cb44-707" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">src</span><span class="op">:</span> <span class="st">"path"</span><span class="op">,</span></span>
-<span id="cb44-708"><a href="#cb44-708" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">width</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span></span>
-<span id="cb44-709"><a href="#cb44-709" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span></span>
-<span id="cb44-710"><a href="#cb44-710" aria-hidden="true" tabindex="-1"></a>                }</span>
-<span id="cb44-711"><a href="#cb44-711" aria-hidden="true" tabindex="-1"></a>            )<span class="op">,</span></span>
-<span id="cb44-712"><a href="#cb44-712" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">xDomain</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>])<span class="op">,</span></span>
-<span id="cb44-713"><a href="#cb44-713" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">yDomain</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>])<span class="op">,</span></span>
-<span id="cb44-714"><a href="#cb44-714" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">400</span>)<span class="op">,</span></span>
-<span id="cb44-715"><a href="#cb44-715" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">400</span>)</span>
-<span id="cb44-716"><a href="#cb44-716" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb44-717"><a href="#cb44-717" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
-<span id="cb44-718"><a href="#cb44-718" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44" data-startfrom="694" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 693;"><span id="cb44-694"><a href="#cb44-694" aria-hidden="true" tabindex="-1"></a>painting_map_plot <span class="op">=</span> {</span>
+<span id="cb44-695"><a href="#cb44-695" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> hovered <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">single</span>({<span class="dt">empty</span><span class="op">:</span> <span class="kw">true</span>})<span class="op">;</span></span>
+<span id="cb44-696"><a href="#cb44-696" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> map <span class="op">=</span> vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"painting_map"</span>)<span class="op">;</span></span>
+<span id="cb44-697"><a href="#cb44-697" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-698"><a href="#cb44-698" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> vg<span class="op">.</span><span class="fu">hconcat</span>(</span>
+<span id="cb44-699"><a href="#cb44-699" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">plot</span>(</span>
+<span id="cb44-700"><a href="#cb44-700" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">image</span>(map<span class="op">,</span> {</span>
+<span id="cb44-701"><a href="#cb44-701" aria-hidden="true" tabindex="-1"></a>                <span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span></span>
+<span id="cb44-702"><a href="#cb44-702" aria-hidden="true" tabindex="-1"></a>                <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span></span>
+<span id="cb44-703"><a href="#cb44-703" aria-hidden="true" tabindex="-1"></a>                <span class="dt">src</span><span class="op">:</span> <span class="st">"path"</span><span class="op">,</span></span>
+<span id="cb44-704"><a href="#cb44-704" aria-hidden="true" tabindex="-1"></a>                <span class="dt">width</span><span class="op">:</span> <span class="dv">28</span><span class="op">,</span></span>
+<span id="cb44-705"><a href="#cb44-705" aria-hidden="true" tabindex="-1"></a>                <span class="dt">height</span><span class="op">:</span> <span class="dv">28</span><span class="op">,</span></span>
+<span id="cb44-706"><a href="#cb44-706" aria-hidden="true" tabindex="-1"></a>                <span class="dt">opacity</span><span class="op">:</span> <span class="fl">0.8</span></span>
+<span id="cb44-707"><a href="#cb44-707" aria-hidden="true" tabindex="-1"></a>            })<span class="op">,</span></span>
+<span id="cb44-708"><a href="#cb44-708" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">nearest</span>({<span class="dt">as</span><span class="op">:</span> hovered})</span>
+<span id="cb44-709"><a href="#cb44-709" aria-hidden="true" tabindex="-1"></a>        )<span class="op">,</span></span>
+<span id="cb44-710"><a href="#cb44-710" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">plot</span>(</span>
+<span id="cb44-711"><a href="#cb44-711" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">image</span>(</span>
+<span id="cb44-712"><a href="#cb44-712" aria-hidden="true" tabindex="-1"></a>                vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"painting_map"</span><span class="op">,</span> {<span class="dt">filterBy</span><span class="op">:</span> hovered})<span class="op">,</span></span>
+<span id="cb44-713"><a href="#cb44-713" aria-hidden="true" tabindex="-1"></a>                {</span>
+<span id="cb44-714"><a href="#cb44-714" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">x</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
+<span id="cb44-715"><a href="#cb44-715" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">y</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
+<span id="cb44-716"><a href="#cb44-716" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">src</span><span class="op">:</span> <span class="st">"path"</span><span class="op">,</span></span>
+<span id="cb44-717"><a href="#cb44-717" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">width</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span></span>
+<span id="cb44-718"><a href="#cb44-718" aria-hidden="true" tabindex="-1"></a>                    <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span></span>
+<span id="cb44-719"><a href="#cb44-719" aria-hidden="true" tabindex="-1"></a>                }</span>
+<span id="cb44-720"><a href="#cb44-720" aria-hidden="true" tabindex="-1"></a>            )<span class="op">,</span></span>
+<span id="cb44-721"><a href="#cb44-721" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">xDomain</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>])<span class="op">,</span></span>
+<span id="cb44-722"><a href="#cb44-722" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">yDomain</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>])<span class="op">,</span></span>
+<span id="cb44-723"><a href="#cb44-723" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">400</span>)<span class="op">,</span></span>
+<span id="cb44-724"><a href="#cb44-724" aria-hidden="true" tabindex="-1"></a>            vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">400</span>)</span>
+<span id="cb44-725"><a href="#cb44-725" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb44-726"><a href="#cb44-726" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
+<span id="cb44-727"><a href="#cb44-727" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="latent-spaces-hover" class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="declaration">
 
@@ -839,10 +839,10 @@ window.Quarto = {
 <span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.concat(result, ignore_index<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Let’s apply this to 5000 random articles from the news collection. We again use a caching pattern to avoid recomputing this step if it’s already been done before.</p>
+<p>Let’s apply this to 10K random articles from the news collection. We again use a caching pattern to avoid recomputing this step if it’s already been done before.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>ag_news_sae <span class="ot">&lt;-</span> ag_news_all <span class="sc">|&gt;</span></span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">10000</span>) <span class="sc">|&gt;</span></span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">article_id =</span> <span class="fu">row_number</span>())</span>
 <span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a><span class="co"># this step is slow, so try reading from a previous run</span></span>
@@ -857,7 +857,7 @@ window.Quarto = {
 <li><p>Working with 30,000 dimensions is tedious, even when we have dimensionality reduction methods like UMAP and PCA. To narrow our search, let’s focus on factors that seem most promising. The idea is to look for those factors which are most concentrated within individual news sections, for example, those that are only ever active in articles related to sports. Our approach is relatively heuristic, but the results will make sense later. We’ll compute the total factor score among articles for each topic (e.g., 800 for Sports, 200 for Business, 100 for World, …) and then compare the maximum with the sum. If a large fraction of the total is concentrated in one topic, we will call that factor pure.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>n_factors <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>min_articles <span class="ot">&lt;-</span> <span class="dv">20</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>min_articles <span class="ot">&lt;-</span> <span class="dv">50</span></span>
 <span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>factor_summary <span class="ot">&lt;-</span> scores_long <span class="sc">|&gt;</span></span>
 <span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(<span class="fu">select</span>(ag_news_sae, article_id, section), <span class="at">by =</span> <span class="st">"article_id"</span>) <span class="sc">|&gt;</span></span>
@@ -933,32 +933,32 @@ window.Quarto = {
 </div></li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60" data-startfrom="977" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 976;"><span id="cb60-977"><a href="#cb60-977" aria-hidden="true" tabindex="-1"></a>sae_umap_view <span class="op">=</span> {</span>
-<span id="cb60-978"><a href="#cb60-978" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> umap_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
-<span id="cb60-979"><a href="#cb60-979" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb60-980"><a href="#cb60-980" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
-<span id="cb60-981"><a href="#cb60-981" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">plot</span>(</span>
-<span id="cb60-982"><a href="#cb60-982" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">dot</span>(</span>
-<span id="cb60-983"><a href="#cb60-983" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"sae_umap_articles"</span>)<span class="op">,</span></span>
-<span id="cb60-984"><a href="#cb60-984" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"section"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.65</span>}</span>
-<span id="cb60-985"><a href="#cb60-985" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
-<span id="cb60-986"><a href="#cb60-986" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">intervalXY</span>({<span class="dt">as</span><span class="op">:</span> umap_brush})<span class="op">,</span></span>
-<span id="cb60-987"><a href="#cb60-987" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">colorLegend</span>()<span class="op">,</span></span>
-<span id="cb60-988"><a href="#cb60-988" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"UMAP 1"</span>)<span class="op">,</span></span>
-<span id="cb60-989"><a href="#cb60-989" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"UMAP 2"</span>)<span class="op">,</span></span>
-<span id="cb60-990"><a href="#cb60-990" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
-<span id="cb60-991"><a href="#cb60-991" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">500</span>)</span>
-<span id="cb60-992"><a href="#cb60-992" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
-<span id="cb60-993"><a href="#cb60-993" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">table</span>({</span>
-<span id="cb60-994"><a href="#cb60-994" aria-hidden="true" tabindex="-1"></a>      <span class="dt">from</span><span class="op">:</span> <span class="st">"sae_umap_articles"</span><span class="op">,</span></span>
-<span id="cb60-995"><a href="#cb60-995" aria-hidden="true" tabindex="-1"></a>      <span class="dt">filterBy</span><span class="op">:</span> umap_brush<span class="op">,</span></span>
-<span id="cb60-996"><a href="#cb60-996" aria-hidden="true" tabindex="-1"></a>      <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">900</span><span class="op">,</span></span>
-<span id="cb60-997"><a href="#cb60-997" aria-hidden="true" tabindex="-1"></a>      <span class="dt">height</span><span class="op">:</span> <span class="dv">250</span><span class="op">,</span></span>
-<span id="cb60-998"><a href="#cb60-998" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [<span class="st">"section"</span><span class="op">,</span> <span class="st">"title"</span><span class="op">,</span> <span class="st">"snippet"</span>]<span class="op">,</span></span>
-<span id="cb60-999"><a href="#cb60-999" aria-hidden="true" tabindex="-1"></a>      <span class="dt">width</span><span class="op">:</span> {<span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> <span class="dv">200</span><span class="op">,</span> <span class="dt">snippet</span><span class="op">:</span> <span class="dv">560</span>}</span>
-<span id="cb60-1000"><a href="#cb60-1000" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb60-1001"><a href="#cb60-1001" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
-<span id="cb60-1002"><a href="#cb60-1002" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60" data-startfrom="986" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 985;"><span id="cb60-986"><a href="#cb60-986" aria-hidden="true" tabindex="-1"></a>sae_umap_view <span class="op">=</span> {</span>
+<span id="cb60-987"><a href="#cb60-987" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> umap_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
+<span id="cb60-988"><a href="#cb60-988" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-989"><a href="#cb60-989" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
+<span id="cb60-990"><a href="#cb60-990" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">plot</span>(</span>
+<span id="cb60-991"><a href="#cb60-991" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">dot</span>(</span>
+<span id="cb60-992"><a href="#cb60-992" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"sae_umap_articles"</span>)<span class="op">,</span></span>
+<span id="cb60-993"><a href="#cb60-993" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">x</span><span class="op">:</span> <span class="st">"UMAP1"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"UMAP2"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"section"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.65</span>}</span>
+<span id="cb60-994"><a href="#cb60-994" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
+<span id="cb60-995"><a href="#cb60-995" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">intervalXY</span>({<span class="dt">as</span><span class="op">:</span> umap_brush})<span class="op">,</span></span>
+<span id="cb60-996"><a href="#cb60-996" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">colorLegend</span>()<span class="op">,</span></span>
+<span id="cb60-997"><a href="#cb60-997" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"UMAP 1"</span>)<span class="op">,</span></span>
+<span id="cb60-998"><a href="#cb60-998" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"UMAP 2"</span>)<span class="op">,</span></span>
+<span id="cb60-999"><a href="#cb60-999" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
+<span id="cb60-1000"><a href="#cb60-1000" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">500</span>)</span>
+<span id="cb60-1001"><a href="#cb60-1001" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
+<span id="cb60-1002"><a href="#cb60-1002" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">table</span>({</span>
+<span id="cb60-1003"><a href="#cb60-1003" aria-hidden="true" tabindex="-1"></a>      <span class="dt">from</span><span class="op">:</span> <span class="st">"sae_umap_articles"</span><span class="op">,</span></span>
+<span id="cb60-1004"><a href="#cb60-1004" aria-hidden="true" tabindex="-1"></a>      <span class="dt">filterBy</span><span class="op">:</span> umap_brush<span class="op">,</span></span>
+<span id="cb60-1005"><a href="#cb60-1005" aria-hidden="true" tabindex="-1"></a>      <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">900</span><span class="op">,</span></span>
+<span id="cb60-1006"><a href="#cb60-1006" aria-hidden="true" tabindex="-1"></a>      <span class="dt">height</span><span class="op">:</span> <span class="dv">250</span><span class="op">,</span></span>
+<span id="cb60-1007"><a href="#cb60-1007" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [<span class="st">"section"</span><span class="op">,</span> <span class="st">"title"</span><span class="op">,</span> <span class="st">"snippet"</span>]<span class="op">,</span></span>
+<span id="cb60-1008"><a href="#cb60-1008" aria-hidden="true" tabindex="-1"></a>      <span class="dt">width</span><span class="op">:</span> {<span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> <span class="dv">200</span><span class="op">,</span> <span class="dt">snippet</span><span class="op">:</span> <span class="dv">560</span>}</span>
+<span id="cb60-1009"><a href="#cb60-1009" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb60-1010"><a href="#cb60-1010" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb60-1011"><a href="#cb60-1011" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="sae-umap-view" class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="declaration">
 
@@ -969,9 +969,9 @@ window.Quarto = {
 <li>To interpret the factors we simply look for the samples which have the highest magnitudes in that factor. Those samples should be most representative of what that factor means. This is an admittedly heuristic approach but is often enough to start drawing useful conclusions about the data.</li>
 </ol>
 <div id="sae-selections" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61" data-startfrom="1014" data-source-offset="-74"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1013;"><span id="cb61-1014"><a href="#cb61-1014" aria-hidden="true" tabindex="-1"></a>factor_menu <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
-<span id="cb61-1015"><a href="#cb61-1015" aria-hidden="true" tabindex="-1"></a>score_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
-<span id="cb61-1016"><a href="#cb61-1016" aria-hidden="true" tabindex="-1"></a>table_filter <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>({<span class="dt">include</span><span class="op">:</span> [factor_menu<span class="op">,</span> score_brush]})<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61" data-startfrom="1023" data-source-offset="-74"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1022;"><span id="cb61-1023"><a href="#cb61-1023" aria-hidden="true" tabindex="-1"></a>factor_menu <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
+<span id="cb61-1024"><a href="#cb61-1024" aria-hidden="true" tabindex="-1"></a>score_brush <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>()<span class="op">;</span></span>
+<span id="cb61-1025"><a href="#cb61-1025" aria-hidden="true" tabindex="-1"></a>table_filter <span class="op">=</span> vg<span class="op">.</span><span class="at">Selection</span><span class="op">.</span><span class="fu">intersect</span>({<span class="dt">include</span><span class="op">:</span> [factor_menu<span class="op">,</span> score_brush]})<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="sae-selections-1">
 <div id="ojs-cell-5-1" data-nodetype="declaration">
@@ -995,43 +995,43 @@ window.Quarto = {
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62" data-startfrom="1020" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1019;"><span id="cb62-1020"><a href="#cb62-1020" aria-hidden="true" tabindex="-1"></a>sae_factor_view <span class="op">=</span> {</span>
-<span id="cb62-1021"><a href="#cb62-1021" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
-<span id="cb62-1022"><a href="#cb62-1022" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">menu</span>({</span>
-<span id="cb62-1023"><a href="#cb62-1023" aria-hidden="true" tabindex="-1"></a>      <span class="dt">label</span><span class="op">:</span> <span class="st">"Factor"</span><span class="op">,</span></span>
-<span id="cb62-1024"><a href="#cb62-1024" aria-hidden="true" tabindex="-1"></a>      <span class="dt">as</span><span class="op">:</span> factor_menu<span class="op">,</span></span>
-<span id="cb62-1025"><a href="#cb62-1025" aria-hidden="true" tabindex="-1"></a>      <span class="dt">field</span><span class="op">:</span> <span class="st">"factor_label"</span><span class="op">,</span></span>
-<span id="cb62-1026"><a href="#cb62-1026" aria-hidden="true" tabindex="-1"></a>      <span class="dt">options</span><span class="op">:</span> factor_labels<span class="op">,</span></span>
-<span id="cb62-1027"><a href="#cb62-1027" aria-hidden="true" tabindex="-1"></a>      <span class="dt">value</span><span class="op">:</span> factor_labels[<span class="dv">0</span>]</span>
-<span id="cb62-1028"><a href="#cb62-1028" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
-<span id="cb62-1029"><a href="#cb62-1029" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">plot</span>(</span>
-<span id="cb62-1030"><a href="#cb62-1030" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">rectY</span>(</span>
-<span id="cb62-1031"><a href="#cb62-1031" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"sae_article_scores"</span><span class="op">,</span> {<span class="dt">filterBy</span><span class="op">:</span> factor_menu})<span class="op">,</span></span>
-<span id="cb62-1032"><a href="#cb62-1032" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb62-1033"><a href="#cb62-1033" aria-hidden="true" tabindex="-1"></a>          <span class="dt">x</span><span class="op">:</span> vg<span class="op">.</span><span class="fu">bin</span>(<span class="st">"score"</span><span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span>})<span class="op">,</span></span>
-<span id="cb62-1034"><a href="#cb62-1034" aria-hidden="true" tabindex="-1"></a>          <span class="dt">y</span><span class="op">:</span> vg<span class="op">.</span><span class="fu">count</span>()<span class="op">,</span></span>
-<span id="cb62-1035"><a href="#cb62-1035" aria-hidden="true" tabindex="-1"></a>          <span class="dt">fill</span><span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span></span>
-<span id="cb62-1036"><a href="#cb62-1036" aria-hidden="true" tabindex="-1"></a>          <span class="dt">insetLeft</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
-<span id="cb62-1037"><a href="#cb62-1037" aria-hidden="true" tabindex="-1"></a>          <span class="dt">insetRight</span><span class="op">:</span> <span class="fl">0.5</span></span>
-<span id="cb62-1038"><a href="#cb62-1038" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb62-1039"><a href="#cb62-1039" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
-<span id="cb62-1040"><a href="#cb62-1040" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">intervalX</span>({<span class="dt">as</span><span class="op">:</span> score_brush})<span class="op">,</span></span>
-<span id="cb62-1041"><a href="#cb62-1041" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"SAE score"</span>)<span class="op">,</span></span>
-<span id="cb62-1042"><a href="#cb62-1042" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"Articles"</span>)<span class="op">,</span></span>
-<span id="cb62-1043"><a href="#cb62-1043" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
-<span id="cb62-1044"><a href="#cb62-1044" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">250</span>)</span>
-<span id="cb62-1045"><a href="#cb62-1045" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
-<span id="cb62-1046"><a href="#cb62-1046" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">table</span>({</span>
-<span id="cb62-1047"><a href="#cb62-1047" aria-hidden="true" tabindex="-1"></a>      <span class="dt">from</span><span class="op">:</span> <span class="st">"sae_article_scores"</span><span class="op">,</span></span>
-<span id="cb62-1048"><a href="#cb62-1048" aria-hidden="true" tabindex="-1"></a>      <span class="dt">filterBy</span><span class="op">:</span> table_filter<span class="op">,</span></span>
-<span id="cb62-1049"><a href="#cb62-1049" aria-hidden="true" tabindex="-1"></a>      <span class="dt">rowBatch</span><span class="op">:</span> <span class="dv">200</span><span class="op">,</span></span>
-<span id="cb62-1050"><a href="#cb62-1050" aria-hidden="true" tabindex="-1"></a>      <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">900</span><span class="op">,</span></span>
-<span id="cb62-1051"><a href="#cb62-1051" aria-hidden="true" tabindex="-1"></a>      <span class="dt">height</span><span class="op">:</span> <span class="dv">300</span><span class="op">,</span></span>
-<span id="cb62-1052"><a href="#cb62-1052" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [<span class="st">"factor_id"</span><span class="op">,</span> <span class="st">"score"</span><span class="op">,</span> <span class="st">"section"</span><span class="op">,</span> <span class="st">"title"</span><span class="op">,</span> <span class="st">"snippet"</span>]<span class="op">,</span></span>
-<span id="cb62-1053"><a href="#cb62-1053" aria-hidden="true" tabindex="-1"></a>      <span class="dt">width</span><span class="op">:</span> {<span class="dt">factor_id</span><span class="op">:</span> <span class="dv">65</span><span class="op">,</span> <span class="dt">score</span><span class="op">:</span> <span class="dv">75</span><span class="op">,</span> <span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> <span class="dv">180</span><span class="op">,</span> <span class="dt">snippet</span><span class="op">:</span> <span class="dv">480</span>}</span>
-<span id="cb62-1054"><a href="#cb62-1054" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb62-1055"><a href="#cb62-1055" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
-<span id="cb62-1056"><a href="#cb62-1056" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62" data-startfrom="1029" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1028;"><span id="cb62-1029"><a href="#cb62-1029" aria-hidden="true" tabindex="-1"></a>sae_factor_view <span class="op">=</span> {</span>
+<span id="cb62-1030"><a href="#cb62-1030" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vg<span class="op">.</span><span class="fu">vconcat</span>(</span>
+<span id="cb62-1031"><a href="#cb62-1031" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">menu</span>({</span>
+<span id="cb62-1032"><a href="#cb62-1032" aria-hidden="true" tabindex="-1"></a>      <span class="dt">label</span><span class="op">:</span> <span class="st">"Factor"</span><span class="op">,</span></span>
+<span id="cb62-1033"><a href="#cb62-1033" aria-hidden="true" tabindex="-1"></a>      <span class="dt">as</span><span class="op">:</span> factor_menu<span class="op">,</span></span>
+<span id="cb62-1034"><a href="#cb62-1034" aria-hidden="true" tabindex="-1"></a>      <span class="dt">field</span><span class="op">:</span> <span class="st">"factor_label"</span><span class="op">,</span></span>
+<span id="cb62-1035"><a href="#cb62-1035" aria-hidden="true" tabindex="-1"></a>      <span class="dt">options</span><span class="op">:</span> factor_labels<span class="op">,</span></span>
+<span id="cb62-1036"><a href="#cb62-1036" aria-hidden="true" tabindex="-1"></a>      <span class="dt">value</span><span class="op">:</span> factor_labels[<span class="dv">0</span>]</span>
+<span id="cb62-1037"><a href="#cb62-1037" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb62-1038"><a href="#cb62-1038" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">plot</span>(</span>
+<span id="cb62-1039"><a href="#cb62-1039" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">rectY</span>(</span>
+<span id="cb62-1040"><a href="#cb62-1040" aria-hidden="true" tabindex="-1"></a>        vg<span class="op">.</span><span class="fu">from</span>(<span class="st">"sae_article_scores"</span><span class="op">,</span> {<span class="dt">filterBy</span><span class="op">:</span> factor_menu})<span class="op">,</span></span>
+<span id="cb62-1041"><a href="#cb62-1041" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb62-1042"><a href="#cb62-1042" aria-hidden="true" tabindex="-1"></a>          <span class="dt">x</span><span class="op">:</span> vg<span class="op">.</span><span class="fu">bin</span>(<span class="st">"score"</span><span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="fl">0.25</span>})<span class="op">,</span></span>
+<span id="cb62-1043"><a href="#cb62-1043" aria-hidden="true" tabindex="-1"></a>          <span class="dt">y</span><span class="op">:</span> vg<span class="op">.</span><span class="fu">count</span>()<span class="op">,</span></span>
+<span id="cb62-1044"><a href="#cb62-1044" aria-hidden="true" tabindex="-1"></a>          <span class="dt">fill</span><span class="op">:</span> <span class="st">"steelblue"</span><span class="op">,</span></span>
+<span id="cb62-1045"><a href="#cb62-1045" aria-hidden="true" tabindex="-1"></a>          <span class="dt">insetLeft</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span></span>
+<span id="cb62-1046"><a href="#cb62-1046" aria-hidden="true" tabindex="-1"></a>          <span class="dt">insetRight</span><span class="op">:</span> <span class="fl">0.5</span></span>
+<span id="cb62-1047"><a href="#cb62-1047" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb62-1048"><a href="#cb62-1048" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
+<span id="cb62-1049"><a href="#cb62-1049" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">intervalX</span>({<span class="dt">as</span><span class="op">:</span> score_brush})<span class="op">,</span></span>
+<span id="cb62-1050"><a href="#cb62-1050" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">xLabel</span>(<span class="st">"SAE score"</span>)<span class="op">,</span></span>
+<span id="cb62-1051"><a href="#cb62-1051" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">yLabel</span>(<span class="st">"Articles"</span>)<span class="op">,</span></span>
+<span id="cb62-1052"><a href="#cb62-1052" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">width</span>(<span class="dv">700</span>)<span class="op">,</span></span>
+<span id="cb62-1053"><a href="#cb62-1053" aria-hidden="true" tabindex="-1"></a>      vg<span class="op">.</span><span class="fu">height</span>(<span class="dv">250</span>)</span>
+<span id="cb62-1054"><a href="#cb62-1054" aria-hidden="true" tabindex="-1"></a>    )<span class="op">,</span></span>
+<span id="cb62-1055"><a href="#cb62-1055" aria-hidden="true" tabindex="-1"></a>    vg<span class="op">.</span><span class="fu">table</span>({</span>
+<span id="cb62-1056"><a href="#cb62-1056" aria-hidden="true" tabindex="-1"></a>      <span class="dt">from</span><span class="op">:</span> <span class="st">"sae_article_scores"</span><span class="op">,</span></span>
+<span id="cb62-1057"><a href="#cb62-1057" aria-hidden="true" tabindex="-1"></a>      <span class="dt">filterBy</span><span class="op">:</span> table_filter<span class="op">,</span></span>
+<span id="cb62-1058"><a href="#cb62-1058" aria-hidden="true" tabindex="-1"></a>      <span class="dt">rowBatch</span><span class="op">:</span> <span class="dv">200</span><span class="op">,</span></span>
+<span id="cb62-1059"><a href="#cb62-1059" aria-hidden="true" tabindex="-1"></a>      <span class="dt">maxWidth</span><span class="op">:</span> <span class="dv">900</span><span class="op">,</span></span>
+<span id="cb62-1060"><a href="#cb62-1060" aria-hidden="true" tabindex="-1"></a>      <span class="dt">height</span><span class="op">:</span> <span class="dv">300</span><span class="op">,</span></span>
+<span id="cb62-1061"><a href="#cb62-1061" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [<span class="st">"factor_id"</span><span class="op">,</span> <span class="st">"score"</span><span class="op">,</span> <span class="st">"section"</span><span class="op">,</span> <span class="st">"title"</span><span class="op">,</span> <span class="st">"snippet"</span>]<span class="op">,</span></span>
+<span id="cb62-1062"><a href="#cb62-1062" aria-hidden="true" tabindex="-1"></a>      <span class="dt">width</span><span class="op">:</span> {<span class="dt">factor_id</span><span class="op">:</span> <span class="dv">65</span><span class="op">,</span> <span class="dt">score</span><span class="op">:</span> <span class="dv">75</span><span class="op">,</span> <span class="dt">section</span><span class="op">:</span> <span class="dv">90</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> <span class="dv">180</span><span class="op">,</span> <span class="dt">snippet</span><span class="op">:</span> <span class="dv">480</span>}</span>
+<span id="cb62-1063"><a href="#cb62-1063" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb62-1064"><a href="#cb62-1064" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb62-1065"><a href="#cb62-1065" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="sae-factor-brush" class="cell-output cell-output-display">
 <div id="ojs-cell-6" data-nodetype="declaration">
 

@@ -1,6 +1,7 @@
 ---
 title: "Latent Spaces"
 author: Kris Sankaran
+bibliography: references.bib
 format:
   html:
     html-math-method: mathjax
@@ -12,6 +13,15 @@ execute:
     cache: true
     eval: true
 ---
+
+<style>
+p > img.img-fluid,
+figure.figure img.img-fluid {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+</style>
 
 Reading [1 (optional)](https://arxiv.org/abs/1506.02078), [2 (optional)](https://transformer-circuits.pub/2023/monosemantic-features)
 
@@ -35,40 +45,48 @@ theme_set(theme_classic())
 1. So far in this class we've generally worked with data that can be expressed
 in data tables. Even when we worked with spatial data, we converted that spatial
 information into two-dimensional coordinates. Of course this is only a tiny
-fraction of all the data that's out there. It's very natural to want to
-visualize text, images, audio, for example, but it's not at all obvious how to
-represent these highly structured signals into data tables in a way that makes
-them amenable to our usual visualization techniques.
+fraction of all the data that's out there. It's natural to want to visualize
+text, images, audio, for example. In our last notes, we saw that we could
+arrange images and text data into high-dimensional data tables and then use
+methods like PCA and UMAP. But this has its own limitations.
 
 2. To make this concrete imagine working with a text collection. One way to
 represent the samples as a matrix would be to organize the documents along rows
 and words along columns, with a one if the word is present and a zero otherwise.
-But now we've lost all the information about the order of the words. Similarly
-we could try to represent an image using pixels as columns and storing the pixel
-intensity within each entry. But this means if we see the same object but
-shifted by a few pixels, the new sample will look completely different in our
-matrix.
+But now we've lost all the information about the order of the words. It's like
+shredding a document before analyzing it.
 
-3. There is a concrete way forward though. In the last decade or so it's become
-possible to apply deep learning to extract meaningful representations of these
-more abstract objects. Since our primary focus is visualization, we won't
-discuss the mechanics of deep learning models or how exactly they are trained.
-But we'll learn enough about their architectures so that we can fruitfully use
-them to define latent spaces through which we can visualize and navigate across
+   Similarly we could try to represent an image using pixels as columns and storing
+   the pixel intensity within each entry. But this means if we see the same object
+   but reflected along the vertical axis, the new sample will look completely
+   different in our table.
+
+3. There is a concrete way forward though. In the two decades deep learning has
+made it possible to extract meaningful representations of these more abstract
+objects [@lee2009convolutional; @mikolov2013distributed; @chen2020simple].
+Since our primary focus is visualization, we
+won't discuss the mechanics of deep learning models or how exactly they are
+trained. But we'll
+learn enough about their architectures so that we can fruitfully use them to
+define latent spaces through which we can visualize and navigate across
 collections of more complicated structured data.
 
-4. The techniques we describe here are useful for two use cases:
+4. The techniques we describe here are helpful for two use cases:
 
-   - We can use them simply to navigate a collection that we're interested in.
-   We might want to analyze the text of all the music album reviews on some
-   website. Or maybe we want to visualize the effects of deforestation using
-   satellite and drone imagery.
+   - When we want to navigate a collection of interest.  We might want to
+   analyze the text of a large collection of scientific papers
+   [@transmitter2025state]. Or maybe we want to visualize the effects of deforestation using satellite and drone
+   imagery [@ma2026earth].
+
+   ![](figures/neuroscience_map.png){width=80%}
 
    - Alternatively we might be interested in the models themselves. This is the
    focus of a lot of recent work in the fairness and interpretability
    literature. Since models are so ubiquitous, understanding their properties in
    different settings becomes important and visualization is a key tool for
    making sense of how these models behave.
+
+   ![](figures/sycophancy.png){width=80%}
 
 5. To get to this endpoint we'll first discuss how deep learning models
 represent a single sample, like one image or sentence. We'll see then how to
@@ -77,7 +95,7 @@ high-dimensional data visualization. Finally we'll introduce some visualization
 techniques that have been developed specifically in the context of navigating
 the representation spaces learned by deep learning models.
 
-### Working with a single sample.
+## Working with a single sample.
 
 6. Deep learning models chain together many parametrized modules, each which
 slightly modifies the representation of an input to extract more meaningful
@@ -89,20 +107,24 @@ features from it. Formally, let $x$ be the input, define modules ("layers"),
 
    $x \xrightarrow{f_1} h^{1} \xrightarrow{f_{2}} \dots \xrightarrow{f_{L}} h^{L}$.
 
-7. For now let's focus on text data. The input $x$ can't be an entire document.
-Documents could have very different sizes and for model training to be
-successful the inputs need to be units of comparable size. This motivates
-"tokenization." A sentence can be broken into individual characters, parts of
-words, or entire words and these become the inputs $x$ and the chain above.
+   The motivation for the deep approach is that later representations $h^{l}$
+   tend to learn higher-level features.
 
-   Let's look at a concrete example where I passed in the sentence,
+   ![](figures/yoshua_bengio_representations.png){width=40%}
+
+7. This is a little abstract so let's work through a concrete example with text
+data.  To represent a document, we use a sequence of "tokens." These are words
+or part of words that serve as raw inputs $x$ in the chain $x \xrightarrow{f_1}
+h^{1} \dots$ above. Suppose we began with,
 
    ```
    here is an example sentence
    ```
 
-   First, we get a tokenizer that processes inputs into a format that can be used
-   by the distilled BERT model.
+   We can convert it to its token representation using a pre-existing tokenizer
+   function. Different deep learning model families use different tokenizers.
+   The block below loads a tokenizer that's appropriate for a model called
+   "distilled BERT," which we'll be using later in the analysis.
 
    ```{python}
    #| label: distilbert-load
@@ -118,7 +140,10 @@ words, or entire words and these become the inputs $x$ and the chain above.
    model.eval()
    ```
 
-   Then we can apply a tokenizer to break the sentence apart.
+   Then we can apply the tokenizer to break the sentence apart. But notice that
+   even though we're "shredding" the sentence into tokens, we haven't lost the
+   ordering information, which was our main complaint with simply applying
+   dimensionality reduction methods.
 
    ```{python}
    #| label: tokenize-example
@@ -126,46 +151,74 @@ words, or entire words and these become the inputs $x$ and the chain above.
    sentence = "Hello there I am an example sentence."
    inputs = tokenizer(sentence, return_tensors="pt")
    print(inputs)
+   ```
 
+    Those numbers are just arbitrary IDs associated with each token. We can see
+    the original the tokens below^[`CLS` is a placeholder text used in this
+    tokenizer that sometimes is used to help model training. We don't need to
+    worry about it for our applications.]
+
+   ```{python}
    # word representations
    tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
    print(tokens)
    ```
 
-8. Aside: In this note we're going to be mixing Python and R code. The reason is
-that the most mature pretrained models are hosted in Python packages but the
-most infomrative visualizations can be made with R. Fortunately the
-[reticulate package](https://rstudio.github.io/reticulate/) makes it easy to
-transfer objects back and forth. We'll see this when we call `py$` and `r.` to
-fetch information from the two languages
+8. Aside: In this note we are mixing Python and R code. The reason is that the most
+mature pretrained models are hosted in Python packages but we still want to make
+plots with R and mosaic. Fortunately the [reticulate
+package](https://rstudio.github.io/reticulate/) makes it easy to transfer
+objects back and forth. Just like how we use ````ojs```` to start javascript
+code blocks for mosaic code, we use ```python``` at the start of python code
+blocks. Further, we can access the output of python code using the `py$` helper
+from R. For example, if we define a list in python,
+
+   ```{python}
+   #| label: python-block
+   # this is a python block
+   x = [1, 2, 3]
+   ```
+
+   we can get the equivalent R vector using,
+
+   ```{r}
+   #| label: r-block
+   # this is an R block
+   py$x
+   ```
+
+   You can see full the quarto source at the link at the top of this notebook.
 
 9. At each layer the modules $f_l$ extract high-dimensional representations of
-the token.  There are seven layers in this pre-trained model.
-
+the token^[The `torch.no_grad()` context makes sure we return the activations
+and not other model outputs, which are helpful during training but which would
+just consume unnecessary computer memory in our case.].  There are $L = 7$
+layers in this model. The list `h` below stores the sequence $h^{1}, \dots,
+h^{L}$.
 
    ```{python}
    #| label: hidden-states
    with torch.no_grad():
        output = model(**inputs, output_hidden_states=True)
 
-   activations = output.hidden_states
-   print(len(activations))
+   h = output.hidden_states
+   print(len(h))
    ```
 
-   If we concentrate on layer one we see that each token is represented by 768
-   coordinates. Each coordinate is called a neuron. The values that appear in
-   this neuron for the token are called its activations.
+   If we concentrate on layer one we see that each of the 10 tokens is
+   represented by 768 coordinates. Each coordinate is called a neuron. The
+   values that appear in this neuron for the token are called its activations.
 
    ```{python}
    #| label: layer-one-shape
-   print(activations[1].shape)
+   print(h[1].shape)
    ```
 
    Let's look at its actual values.
 
    ```{python}
    #| label: layer-one-values
-   layer_one = activations[1][0].detach().cpu().numpy()
+   layer_one = h[1][0].detach().cpu().numpy()
    layer_one[:10]
    ```
 
@@ -183,16 +236,24 @@ the token.  There are seven layers in this pre-trained model.
    ```
 
    In the terminology of deep learning, the pattern of neuron activations has
-   learned to represent the specific characteristics of the sample.
+   learned to represent the specific characteristics of the sample. One
+   important fact is that a token's activations depend on its context. The
+   activations for the same token `sentence` in the two phrases above are not
+   the same, because their context was different. So, we are not simply
+   "shredding" documents before analysis.
 
-10. A well-known phenomenon is that layers lower in the network tend to find
+10. We briefly mentioned above that layers lower in the network tend to reflect
 surface-level features of the input while those near the end of the network
-identify higher-level, more semantically meaningful features. For example the
-figure below comes from this paper which visualized neuron activations. They
-find neurons that activate inside of quotes or depending on the position between
-newline characters, both of which are non-obvious features that were never
-explicitly fed into the model. Neurons in the initial layers don't exhibit this
-behavior.
+identify higher-level, more semantically meaningful features ("man setting").
+Now we have the vocabulary to make this claim precise. What we mean is that, at
+later layers (large $l$), some of the neurons (one of the 768 coordinates) will
+selectively activate on tokens coming from more complex concepts.
+
+For example, the figure below from the optional reading shows activations for
+neurons at some later layers in a text model. They found neurons that activate
+inside of quotes or depending on the position between newline characters, both
+of which are non-obvious features that were never explicitly fed into the model.
+Neurons in the initial layers don't exhibit this behavior.
 
     ![](figures/karpathy_sequences.png){width=80%}
 
@@ -201,7 +262,8 @@ behavior.
 11. Even though the discussion so far has been about text, similar logic applies
 to images. Instead of tokenizing by breaking a sentence into words, we break an
 image into patches. Then each patch has an activation in each neuron. To
-illustrate, let's download a painting from the wikiart dataset,
+illustrate, let's download a painting from the
+[wikiart dataset](https://huggingface.co/datasets/huggan/wikiart),
 _Pine Trees in the Fen_ by Vincent Van Gogh.
 
     ```{python}
@@ -226,7 +288,7 @@ _Pine Trees in the Fen_ by Vincent Van Gogh.
     plt.axis("off")
     ```
 
-    We can break it into patches that are 56 pixels across.
+    We can break it into $56 \times 56$ pixel patches.
 
     ```{python}
     #| label: patch-vis
@@ -248,22 +310,19 @@ _Pine Trees in the Fen_ by Vincent Van Gogh.
     ```
 
 12. I've slightly simplified the situation here. It turns out that many neurons
-aren't really that interpretable. They sometimes to activate on images that have
-nothing to do with each other, and the examples in the paper above are
-cherrypicked (the authors acknowledged this and included neurons they could not
-interpret).  We need slightly more sophisticated machinery to be able to deal
-with this issue, which is sometimes called the "superposition hypothesis" (the
-hypothesis is that to make sense of a particular representation, we need to
-understand the entire pattern of neuron activations, not just the neurons in
-isolation).
+aren't really that interpretable. They sometimes to activate on tokens/patches
+that have nothing to do with each other, and the examples in the optional
+reading are cherrypicked (the authors acknowledged this and included neurons
+they could not interpret).
 
 13. Nonetheless, these patterns of activations turn out to be the key ingredient
 for visualization in a deep learning context. We can think about the neuron
 activations across as being like features in an ordinary data table. Unlike our
 naive approach using raw word or pixel identity, these neuron activations will
 capture meaningful features about the original sample. It doesn't matter what
-specific view we have. If we have a graphite-sketch sensitive neuron, then that
-neuron will activate on all such paintings.
+specific view we have. If we have a neuron that selectively activates on patches
+with graphite-sketches, then that neuron will activate on all such paintings,
+even if their raw pixel values are quite different.
 
 ## Working with a Collection
 
@@ -728,7 +787,7 @@ painting_map_plot = {
 }
 ```
 
-### Sparse Autoencoders
+## Sparse Autoencoders
 
 24. In the examples we've looked at so far, there's actually not that much
 variation so it's reasonable to imagine a two-dimensional view being enough. But

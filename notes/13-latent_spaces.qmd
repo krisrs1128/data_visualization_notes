@@ -33,6 +33,7 @@ Items marked with $^\dagger$ will not be tested on exams.
 library(curl)
 library(ggimage)
 library(glue)
+library(jsonlite)
 library(magick)
 library(mlr3)
 library(mlr3pipelines)
@@ -153,10 +154,10 @@ h^{1} \dots$ above. Suppose we began with,
    print(inputs)
    ```
 
-    Those numbers are just arbitrary IDs associated with each token. We can see
-    the original the tokens below^[`CLS` is a placeholder text used in this
-    tokenizer that sometimes is used to help model training. We don't need to
-    worry about it for our applications.]
+   Those numbers are just arbitrary IDs associated with each token. We can see
+   the original the tokens below^[`CLS` is a placeholder text used in this
+   tokenizer that sometimes is used to help model training. We don't need to
+   worry about it for our applications.]
 
    ```{python}
    # word representations
@@ -249,11 +250,11 @@ Now we have the vocabulary to make this claim precise. What we mean is that, at
 later layers (large $l$), some of the neurons (one of the 768 coordinates) will
 selectively activate on tokens coming from more complex concepts.
 
-For example, the figure below from the optional reading shows activations for
-neurons at some later layers in a text model. They found neurons that activate
-inside of quotes or depending on the position between newline characters, both
-of which are non-obvious features that were never explicitly fed into the model.
-Neurons in the initial layers don't exhibit this behavior.
+    For example, the figure below from the optional reading shows activations for
+    neurons at some later layers in a text model. They found neurons that activate
+    inside of quotes or depending on the position between newline characters, both
+    of which are non-obvious features that were never explicitly fed into the model.
+    Neurons in the initial layers don't exhibit this behavior.
 
     ![](figures/karpathy_sequences.png){width=80%}
 
@@ -326,18 +327,19 @@ even if their raw pixel values are quite different.
 
 ## Working with a Collection
 
-14. Arrange the activations across samples for a particular layer into a matrix
-with this format. Each row represents a sample. The columns give activations
-across all neurons in that layer. This is a high-dimensional matrix and we can
-methods like PCA or UMAP.
+14. So far, we've only considered the token-level representation of isolated
+samples. To make sense of a full dataset, we need a way of organizing these
+representations across many samples. The main idea is to pick a particular
+(usually later) layer from a network, collect the activations from all the
+tokens in all the samples, and then organize them into a samples-by-neurons
+matrix (e.g., by averaging $h^{l}$ from all tokens in a sample). This is a
+high-dimensional matrix so we can now use methods like PCA or UMAP.
 
     [cartoon sketch]
 
-15. Analyzing a large collection might be unwieldy but let's see how
-dimensionality reduction is already useful in answering more targeted questions.
-Here I've downloaded the AG News Corp text corpus. The full collection samples
-articles across a variety of topics, including politics, sports, business, and
-technology.
+15. Let's work through an example. The block below downloads the AG News Corp
+text corpus. The full collection samples articles across many topics, like
+politics, sports, business, and technology.
 
     ```{r}
     #| label: polysemy-corpus
@@ -346,12 +348,15 @@ technology.
     ag_news_all <- read_csv(ag_url, col_names = c("class", "title", "description")) |>
         mutate(
             section = factor(class, levels = 1:4, labels = news_groups),
-            text = str_squish(str_c(title, ". ", description))
+            text = str_squish(glue("{title}. {description}"))
         )
     ```
 
-    I've now filtered to all the sentences that just include the word "pitch".
-    This is the data table that represents that subset.
+    Next we filter to only the sentences that include the word "pitch." We focus
+    on the question: How does the meaning of the word "pitch" depend on its
+    context? In linguistics, this is called polysemy, and the question of
+    whether deep learning models are sensitive to polysemy was first studied in
+    [@tenney2019bert].
 
     ```{r}
     #| label: pitch-subset
@@ -361,10 +366,11 @@ technology.
     ag_news
     ```
 
-16. We can now extract all the final representations from a BERT model.
-The first step instantiates the tokenizer and pre-trained model. The eval call
-ensures that training-specific adjustments (e.g., from dropout regularization)
-are omitted.
+16. We can now extract the final layer representations from a BERT model. The
+first step instantiates the tokenizer and pre-trained model. The `.eval()` call
+ensures that training-specific adjustments^[For example, dropout regularization
+or batch normalization. But if you haven't taken a deep learning course before,
+don't worry about what these terms mean.] are omitted.
 
     ```{python}
     #| label: bert-tokenizer
@@ -374,12 +380,15 @@ are omitted.
 
     bert_tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
     bert = AutoModel.from_pretrained("bert-base-uncased")
+    print(1)
     bert.eval()
     ```
 
-    Next, we loop over all the example sentences and extract the associated final
-    layer representations (`out = bert(...`) just for the word "pitch" whereever it
-    occurs in the sentence. This is the helper function that contains our main logic.
+    Next, we loop over all the example sentences and extract the associated
+    final layer $h^{L}$ representations `out = bert(...)` just for the word
+    "pitch" the first time it appears in the sentence^[This constructs the
+    samples $\times$ neurons matrix we discussed above, but using a strategy
+    other than averaging]. This helper function contains the main logic.
 
     ```{python}
     #| label: bert-context-embeddings
@@ -416,19 +425,21 @@ are omitted.
         return torch.cat(batch_embeddings).numpy()
     ```
 
-    And here we call it on the news data set. Notice that reticulate automatically
-    handles the conversion from an R matrix to a numpy array.
+    And here we call it on the articles with the word pitch. Notice that
+    `reticulate` automatically handles the conversion from an R matrix to a
+    numpy array.
 
     ```{r}
     #| label: bert-context-embeddings-r
     context_embeddings <- py$embed_target(ag_news$text, target_word)
-    context_embeddings[1:6, 1:10]
+    context_embeddings[1:10, 1:4]
     ```
 
 17. Next we run UMAP on this matrix using the same `mlr3pipelines` approach from
-the dimensionality reduction notes. The scores plot below shows some clear
-clusters, and they do seem related to (but not totally redundant with) the
-overall news sections.
+the dimensionality reduction notes. Most articles are about sports (not
+surprising, considering the word pitch). But we do see some additional
+clustering structure. To better understand that, we'll use interactivity.
+
 
     ```{r}
     #| label: polysemy-umap
@@ -451,9 +462,18 @@ overall news sections.
     write_csv(polysemy_scores, "data/polysemy_scores.csv")
     ```
 
-18. Our visualization above doesn't really tell us what it is that's different
-between the clusters. We can create an interactive version where brushing the
-article shows the associated text.
+18. The interactive version below uses coordinated views to reveal the article
+text when the associated articles are brushed in the UMAP scatterplot. Try
+looking at a few regions.  We can see clearly that even within a specific topic,
+the clusters represent different uses of the word "pitch". Some of them are
+related to the pitching a ball in baseball. Others are like "sales pitch" and
+others still are like "pitch black." So the model can disambiguate the different
+contexts within which the same word can be used. This is much more powerful than
+simply tabulating word counts or word co-occurrences, which is how someone might
+have analyzed a text document before deep learning (not that we were hopeless
+back then. There are some beautiful papers on using word statistics to decide
+whether Shakespeare wrote all of his plays and similar methods were also used to
+break the enigma during World War).
 
 ```{ojs}
 //| label: polysemy-vgplot-setup
@@ -470,7 +490,7 @@ vg = {
     vg.loadCSV("sae_umap_articles", path("sae_umap_articles.csv")),
     vg.loadCSV("sae_scores", path("sae_scores.csv")),
     vg.loadCSV("sae_articles", path("sae_articles.csv")),
-    // Same as left_join(sae_scores, sae_articles, by = "article_id") in R, computed when queried.
+    // Same as left_join(sae_scores, sae_articles, by = "article_id") in R
     `CREATE VIEW sae_article_scores AS
       SELECT * FROM sae_scores JOIN sae_articles USING (article_id)`
   ]);
@@ -514,16 +534,14 @@ vg.vconcat(
 );
 ```
 
-We can see clearly that even within a specific topic, the clusters represent
-different uses of the word "pitch". Some of them are related to the pitching a
-ball in baseball. Others are like "sales pitch" and others still are like
-"pitch black." So the model can disambiguate the different contexts within
-which the same word can be used. This is much more powerful than simply
-tabulating word counts or word co-occurrences, which is how someone might have
-analyzed a text document before deep learning (not that we were hopeless back
-then. There are some beautiful papers on using word statistics to decide
-whether Shakespeare wrote all of his plays and similar methods were also used
-to break the enigma during World War).
+Some more examples, focusing on areas where topics are mixed together.
+Consider the small cluster of yellow and blue at the far left is a mix of tech
+and business topics, but most of the articles are related to spam email or mail,
+just covered in either tech or business sections or the news. In this context a
+"pitch" is an unwanted advertisement. Another interesting case is the isolated
+blue point in the cluster of red in the bottom right cluster. These articles are
+all about baseball teams, and the one business article there is about business
+executives for the Boston Red Sox, a baseball team.
 
 19. Let's apply similar methodology to analyzing an image collection. This
 example is inspired by the Artography project. We won't build up the entire
@@ -542,8 +560,8 @@ the block below you can see where we got the images from.
     rows_per_page <- 60
 
     pages <- map(offsets, \(offset) {
-        jsonlite::fromJSON(
-            str_c(rows_url, "&offset=", offset, "&length=", rows_per_page),
+        fromJSON(
+            glue("{rows_url}&offset={offset}&length={rows_per_page}"),
             simplifyVector = FALSE
         )
     })
@@ -589,7 +607,7 @@ the block below you can see where we got the images from.
     image_dir <- "data/wikiart-sample"
     dir.create(image_dir, recursive = TRUE, showWarnings = FALSE)
     paintings <- paintings |>
-        mutate(path = file.path(image_dir, str_c("painting-", id, ".jpg")))
+        mutate(path = file.path(image_dir, glue("painting-{id}.jpg")))
 
     multi_download(
         paintings$url,
@@ -789,15 +807,15 @@ painting_map_plot = {
 
 ## Sparse Autoencoders
 
-24. In the examples we've looked at so far, there's actually not that much
-variation so it's reasonable to imagine a two-dimensional view being enough. But
-what if we had considered all the articles in the news corpus instead of just
-those that contained the word "pitch"? Or what if instead of just paintings we
-considered photographs, sculptures, ancient work, and modern ones too? The idea
-that we could reduce this to a two-dimensional atlas becomes a little bit
-dubious.
+24. $^\dagger$ In the examples we've looked at so far, there's actually not that
+much variation so it's reasonable to imagine a two-dimensional view being
+enough. But what if we had considered all the articles in the news corpus
+instead of just those that contained the word "pitch"? Or what if instead of
+just paintings we considered photographs, sculptures, ancient work, and modern
+ones too? The idea that we could reduce this to a two-dimensional atlas becomes
+a little bit dubious.
 
-25. A relatively recent alternative is to use a model called a sparse
+25. $^\dagger$ A relatively recent alternative is to use a model called a sparse
 autoencoder. While PCA and UMAP reduce dimension, sparse autoencoders expand
 dimensions. This might seem counterintuitive but the logic is that in this
 expanded space each dimension has a very clear interpretation (this is unlike
@@ -806,7 +824,7 @@ learning a new coordinate system. Just like how sometimes polar coordinates can
 be more useful than Cartesian coordinates, the autoencoder coordinate scan be
 more meaningful than the original representation's coordinates.
 
-26. Concretely we can think of the original activations as being expanded into
+26. $^\dagger$ Concretely we can think of the original activations as being expanded into
 two matrices, analogous to the PCA scores and loadings. Each row of the scores
 and each column of the loadings is considered one factor, just like in PCA.
 
@@ -816,7 +834,7 @@ and each column of the loadings is considered one factor, just like in PCA.
     the scope of this class. But the consequences are clear. We can now think of
     each sample as only activating on some small subset of associated factors.
 
-27. Properly training an SAE can be a bit complicated because it requires many
+27. $^\dagger$ Properly training an SAE can be a bit complicated because it requires many
 more samples than a simple PCA. However, there are many pre-trained SAEs
 available in repositories like HuggingFace. We have to match it to the original
 model that creates activations, so intead of analyzing BERT embeddings like
@@ -858,7 +876,7 @@ above, we're using embeddings from a smaller model (`EleutherAI/pythia-70m`).
     pythia_activations(example).shape
     ```
 
-28. The block below loads an accompanying SAE model that has already been trained
+28. $^\dagger$ The block below loads an accompanying SAE model that has already been trained
 on the layer 4 representations from that larger model. The final SAE has $K =
 32,000$ latent factors.
 
@@ -884,7 +902,7 @@ on the layer 4 representations from that larger model. The final SAE has $K =
     print(sae.num_latents, encoded.top_indices.shape)
     ```
 
-29. We care about all the articles, not just an individual sentence. The code
+29. $^\dagger$ We care about all the articles, not just an individual sentence. The code
 below loops over the articles and saves the associated SAE scores. The
 representations are made at the individual token level, but we will want
 summaries of entire articles. For this, we'll sum up all the scores for each
@@ -932,7 +950,7 @@ DuckDB database by factor label when build our visualizations later.
     }
     ```
 
-30. Working with 30,000 dimensions is tedious, even when we have dimensionality
+30. $^\dagger$ Working with 30,000 dimensions is tedious, even when we have dimensionality
 reduction methods like UMAP and PCA. To narrow our search, let's focus on
 factors that seem most promising. The idea is to look for those factors which
 are most concentrated within individual news sections, for example, those that
@@ -970,7 +988,7 @@ of the total is concentrated in one topic, we will call that factor pure.
         filter(factor_id %in% factor_summary$factor_id)
     ```
 
-31. Next, we save both the scores and the original articles to the file so that
+31. $^\dagger$ Next, we save both the scores and the original articles to the file so that
 we can load them directly from disk in our mosaic visualizations later.
 
     ```{r}
@@ -991,7 +1009,7 @@ we can load them directly from disk in our mosaic visualizations later.
     write_csv(sae_articles, "data/sae_articles.csv")
     ```
 
-32. In our BERT example above, we made a UMAP of the original neuron activations.
+32. $^\dagger$ In our BERT example above, we made a UMAP of the original neuron activations.
 In the SAE literature, however, it's also common to make UMAPs of the associated
 SAE scores. The intuition is that the distances defined in this SAE space might
 be more meaningful than those in the original full representation space, making
@@ -1071,7 +1089,7 @@ sae_umap_view = {
 }
 ```
 
-33. To interpret the factors we simply look for the samples which have the
+33. $^\dagger$ To interpret the factors we simply look for the samples which have the
 highest magnitudes in that factor. Those samples should be most representative
 of what that factor means. This is an admittedly heuristic approach but is often
 enough to start drawing useful conclusions about the data.
@@ -1125,19 +1143,19 @@ sae_factor_view = {
 }
 ```
 
-34. A similar process can be used to auto-encode imagery, and the motivation is
+34. $^\dagger$ A similar process can be used to auto-encode imagery, and the motivation is
 similar. It gives us an objective way of finding more sharply defined features
 within samples, rather than just relying on low-dimensional (but rather coarse)
 atlases.
 
-35. You can imagine that we can now understand a much larger number of factors
+35. $^\dagger$ You can imagine that we can now understand a much larger number of factors
 than we could have with PCA. There each sample was somewhat related to each
 factor dimension, and those dimensions are mainly related to global
 characteristics that reflect shared variation across the data. Now there's only
 a small subset and the meaning of each factor is relatively narrow. This turns
 out to be extremely useful in building a more granular view of larger data sets.
 
-36. These models have been used more recently to understand popular large
+36. $^\dagger$ These models have been used more recently to understand popular large
 language models and biological sequence model representations. It is beyond the
 scope of this class but once the models are represented in this way, it also
 becomes possible to apply certain kinds of "surgery" to modify the

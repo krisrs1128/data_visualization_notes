@@ -1,6 +1,7 @@
 ---
 title: "Dimensionality Reduction"
 author: Kris Sankaran
+date: 2026-12-01
 bibliography: references.bib
 format:
   html:

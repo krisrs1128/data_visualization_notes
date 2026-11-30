@@ -1,6 +1,7 @@
 ---
 title: "Latent Spaces"
 author: Kris Sankaran
+date: 2026-12-01
 bibliography: references.bib
 format:
   html:
@@ -849,7 +850,7 @@ dimensions.
 
 25. $^\dagger$ Concretely we can think of each sample's activations $x_n$ as
 being expanded into a matrix-vector product plus an intercept. The vector $z_n
-\in \reals^{K}$ is analogous to the scores in PCA, and the matrix $V$ is
+\in \mathbb{R}^{K}$ is analogous to the scores in PCA, and the matrix $V$ is
 analogous to the loadings.
 
     ![](figures/sae_two_matrices.png){width=60%}

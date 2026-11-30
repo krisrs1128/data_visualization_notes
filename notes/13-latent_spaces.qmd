@@ -380,7 +380,6 @@ don't worry about what these terms mean.] are omitted.
 
     bert_tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
     bert = AutoModel.from_pretrained("bert-base-uncased")
-    print(1)
     bert.eval()
     ```
 
@@ -470,10 +469,10 @@ related to the pitching a ball in baseball. Others are like "sales pitch" and
 others still are like "pitch black." So the model can disambiguate the different
 contexts within which the same word can be used. This is much more powerful than
 simply tabulating word counts or word co-occurrences, which is how someone might
-have analyzed a text document before deep learning (not that we were hopeless
+have analyzed a text document before deep learning^[Not that we were hopeless
 back then. There are some beautiful papers on using word statistics to decide
-whether Shakespeare wrote all of his plays and similar methods were also used to
-break the enigma during World War).
+whether Shakespeare wrote certain poems [@Thisted1987] and similar methods were
+used to break the enigma during World War II [@Good1953].].
 
 ```{ojs}
 //| label: polysemy-vgplot-setup
@@ -543,13 +542,17 @@ blue point in the cluster of red in the bottom right cluster. These articles are
 all about baseball teams, and the one business article there is about business
 executives for the Boston Red Sox, a baseball team.
 
-19. Let's apply similar methodology to analyzing an image collection. This
-example is inspired by the Artography project. We won't build up the entire
+**Image Data**
+
+19. The same activations-plus-dimensionality reduction approach applies to image
+data.  This example is inspired by the [Artography
+project](https://artographer.snailbunny.site/). We won't build up the entire
 interactive interface but we will build a similar kind of "atlas" of different
 artwork styles. This involves a some tedious preprocessing to handle the data
-downloads and extract relevant metadata . I've hidden most of the complicated
-code below, but you can see it in the original quarto source.  But at least in
-the block below you can see where we got the images from.
+downloads and extract relevant metadata. I've hidden some of the more
+complicated data downloading code, but you can see it in the original quarto
+source. But at least in the block below you can see where we got the images
+from.
 
     ```{r data}
     rows_url <- str_c(
@@ -567,7 +570,7 @@ the block below you can see where we got the images from.
     })
     ```
 
-    Here is the metadata we extracted (without showing the code).
+    Here is the associated metadata (I've hidden the code for extracting it).
 
     ```{r}
     #| label: wikiart-metadata
@@ -598,8 +601,8 @@ the block below you can see where we got the images from.
     paintings
     ```
 
-    If you run the notebook yourself, you'll see data saved into
-    `data/wikiart-sample`.
+    If you run the notebook yourself, you'll see data saved into a folder
+    called `data/wikiart-sample`.
 
     ```{r}
     #| label: wikiart-download
@@ -625,7 +628,9 @@ the block below you can see where we got the images from.
 
 20. Next we need a pretrained model from which we can extract activations. The
 processor below serves the exact same role as the tokenizer in the earlier
-blocks.
+blocks. The `dinov2-small` model serves the same role as `bert-base-uncased`
+model for text data. They both convert the original samples (images and text,
+respectively) into numerical activations.
 
     ```{python}
     #| label: embed-wikiart-model
@@ -654,10 +659,12 @@ blocks.
         image_output = model(pixel_values=image_inputs["pixel_values"])
 
     image_embedding = image_output.last_hidden_state[:, 0, :]
-    image_embedding[0, :10]
+    image_embedding[0, :8]
     ```
 
-    The function below genearlizes this logic to all paintings.
+    The function below generalizes this logic to all paintings. We loop over one
+    image file at a time, process it (analogous to tokenization), and add the
+    associated activations to an array of `embeddings`.
 
     ```{python}
     #| label: embed-wikiart
@@ -687,8 +694,8 @@ blocks.
         return np.concatenate(embeddings)
     ```
 
-    Applying this to our entire data set, we get the high-dimensional
-    representations of the artworks.
+    Applying this to our entire data set, we get the high-dimensional matrix
+    representations of all artworks.
 
     ```{r}
     #| label: embed-wikiart-r
@@ -703,11 +710,15 @@ blocks.
         saveRDS(embedding, embedding_file)
     }
 
-    embedding[1:5, 1:10]
+    embedding[1:5, 1:7]
     ```
 
-21. We can apply our exact same dimensionality reduction ideas to create a UMAP
-of these high-dimensional representations.
+21. As before, we can use dimensionality reduction to navigate these data. In
+the scatterplot below, each point is one artwork. Reassuringly, works from the
+same category tend to be placed near to one another. Clusters that are more
+mixed also make sense. For example, it's not so surprising that
+`Sketch And Study` is mixed in with `Portrait` and `Landscape`, since those
+types of artwork can also be created with sketches.
 
     ```{r umap}
     #| fig-width: 9
@@ -734,11 +745,16 @@ of these high-dimensional representations.
     )
     ```
 
-    The model has learned to associate all the landscape paintings with each
-    other and all the portraits also. This is remarkable because in the original
-    raw pixel values these images look very different. But by the nature of the
-    model training, images that are similar in this semantic sense will have
-    similar final layer representations.
+    While in theory we could associate each of these points with an ID and look
+    up the associated painting separately, it's more efficient to show the
+    images themselves. Here we've used the `ggimage` package, which allows us to
+    overlay an image layer similarly to geom_point from ggplot2. We just said
+    that it's reassuring that the topics are clustered together, but this
+    ggimage view images shows just how remarkable this is. The raw pixel values
+    are very different! Yet nonetheless, by the nature of the model training,
+    images that are similar in a semantic sense have similar final layer
+    representations. Two flower paintings can be placed close to one another
+    even though one is mostly purple and the other is mostly yellow.
 
     ```{r umap-images}
     #| fig-width: 9
@@ -756,16 +772,12 @@ of these high-dimensional representations.
         labs(x = "UMAP 1", y = "UMAP 2", color = "WikiArt genre")
     ```
 
-22. While in theory we could associate each of these points with an ID and look
-up the associated painting separately, it's more efficient to show the images
-themselves. Here we've used the ggimage package, which allows us to overlay an
-image layer similarly to geom_point, for example.
-
-23. Alternatively we can use coordinated views. On the left we have the original
-scatter plot and as we hover within the neighborhood of a new painting, the
-associated display panel updates. The advantage is that now the painting can be
-shown at larger size. The downside is that we lose the context about the
-original images.
+22. Alternatively we can use coordinated views. On the left we have the original
+scatter plot and as we hover within the neighborhood of a painting, the
+associated display updates, so now we can view the paintings at a larger size.
+For this figure, we use mosaic's `vg.image` layer, but the interactivity follows
+the same `Selection` and `nearest` pattern we have used elsewhere, and the
+entire implementation is only about 30 lines.
 
 ```{ojs}
 //| label: latent-spaces-hover
@@ -807,7 +819,7 @@ painting_map_plot = {
 
 ## Sparse Autoencoders
 
-24. $^\dagger$ In the examples we've looked at so far, there's actually not that
+23. $^\dagger$ In the examples we've looked at so far, there's actually not that
 much variation so it's reasonable to imagine a two-dimensional view being
 enough. But what if we had considered all the articles in the news corpus
 instead of just those that contained the word "pitch"? Or what if instead of
@@ -815,34 +827,46 @@ just paintings we considered photographs, sculptures, ancient work, and modern
 ones too? The idea that we could reduce this to a two-dimensional atlas becomes
 a little bit dubious.
 
-25. $^\dagger$ A relatively recent alternative is to use a model called a sparse
+24. $^\dagger$ A relatively recent alternative is to use a model called a sparse
 autoencoder. While PCA and UMAP reduce dimension, sparse autoencoders expand
-dimensions. This might seem counterintuitive but the logic is that in this
-expanded space each dimension has a very clear interpretation (this is unlike
-the original activation space). For a mathematical analogy think of this as
-learning a new coordinate system. Just like how sometimes polar coordinates can
-be more useful than Cartesian coordinates, the autoencoder coordinate scan be
-more meaningful than the original representation's coordinates.
+dimensions.
 
-26. $^\dagger$ Concretely we can think of the original activations as being expanded into
-two matrices, analogous to the PCA scores and loadings. Each row of the scores
-and each column of the loadings is considered one factor, just like in PCA.
+    ![](figures/encode_decode-reduce.png){width=40%}
 
-    Besides having a larger k than the original data, the key difference with
-    PCA and UMAP is that most of the entries in the scores will be zero. This is
-    a by-product of how sparse autoencoder models are trained and it's beyond
-    the scope of this class. But the consequences are clear. We can now think of
-    each sample as only activating on some small subset of associated factors.
+    This might seem counterintuitive but the logic is that in this expanded space
+    each dimension has a very clear interpretation (this is unlike the original
+    activation space). For a mathematical analogy think of this as learning a new
+    coordinate system. Just like how sometimes polar coordinates can be more useful
+    than Cartesian coordinates, the autoencoder coordinates can be more meaningful
+    than the original representation's coordinates. Since we are working with such
+    rich data, we'll want many interpretable axes to navigate it.
 
-27. $^\dagger$ Properly training an SAE can be a bit complicated because it requires many
-more samples than a simple PCA. However, there are many pre-trained SAEs
-available in repositories like HuggingFace. We have to match it to the original
-model that creates activations, so intead of analyzing BERT embeddings like
-above, we're using embeddings from a smaller model (`EleutherAI/pythia-70m`).
+    ![](figures/encode_decode-expand.png){width=40%}
 
-    We will have to extract the raw activations from the pythia model, then we pass
-    those to extract the associated SAE activations. As a first step, let's load the
-    pretrained model (and its associated tokenizer).
+25. $^\dagger$ Concretely we can think of each sample's activations $x_n$ as
+being expanded into a matrix-vector product plus an intercept. The vector $z_n
+\in \reals^{K}$ is analogous to the scores in PCA, and the matrix $V$ is
+analogous to the loadings.
+
+    ![](figures/sae_two_matrices.png){width=60%}
+
+    Besides having a larger $K$ than the original data, the key difference with
+    PCA and UMAP is that most of the entries in $z_n$ will be zero. This follows
+    from how sparse autoencoder models are trained and it's beyond the scope of
+    this class. But the consequences are interesting. We can now think of each
+    sample as only activating on _some small subset_ of associated factors.
+
+    **Implementation**
+
+26. $^\dagger$ Properly training an SAE requires many more samples than a simple
+PCA, and it can be a bit time consuming. Fortunately, there are many pre-trained
+SAEs available on sites like HuggingFace, and we can use them to extract $z_n$
+from model activations. Each SAE is tailored to activations from a particular
+deep learning model. E.g., if we got activations from BERT or DinoV2, we need to
+make sure to use an SAE trained on those activations.  Since in the example
+below we'll use a pretrained SAE from `EleutherAI`, we'll use activations from a
+`pythia` model that was used during training^[I realize that the names in this
+paragraph are all quite absurd, alas this is the world we live in.].
 
     ```{python}
     #| label: pythia-model
@@ -857,8 +881,8 @@ above, we're using embeddings from a smaller model (`EleutherAI/pythia-70m`).
     pythia_model.eval()
     ```
 
-    The helper below extracts the activations from layer 5 for a single string of
-    text. It uses the same pattern from the BERT example.  We end up with
+    The helper below extracts the activations from layer 5 for a single string
+    of text. It uses the same pattern from the BERT example. We end up with
     activations for each token and neuron.
 
     ```{python}
@@ -872,43 +896,33 @@ above, we're using embeddings from a smaller model (`EleutherAI/pythia-70m`).
         return output.hidden_states[layer][0]
 
 
-    example = "Oil prices fell sharply on Monday as the Fed signaled a rate cut."
-    pythia_activations(example).shape
+    example = "How can I visualize, you, text snippet???"
+    pythia_activations(example).shape # number of tokens x number of neurons
     ```
 
-28. $^\dagger$ The block below loads an accompanying SAE model that has already been trained
-on the layer 4 representations from that larger model. The final SAE has $K =
-32,000$ latent factors.
+27. $^\dagger$ The block below loads an accompanying SAE that has already been
+trained on the activations from the pythia model. The final SAE has $K = 32,000$
+latent factors.
 
     ```{python}
     #| label: sae-ag-news
     #| results: false
     #| message: false
+    #| collapse: true
     from sparsify import Sae
 
     sae = Sae.load_from_hub("EleutherAI/sae-pythia-70m-32k", hookpoint="layers.4")
     sae.eval()
     ```
 
-    Example below shows what a difference sparsity makes, even though there are
-    30,000 potential factors to work with, the sentence we had above only activates
-    16 of them.
-
-    ```{python}
-    #| label: sae-encode-example
-    with torch.no_grad():
-        encoded = sae.encode(pythia_activations(example))
-
-    print(sae.num_latents, encoded.top_indices.shape)
-    ```
-
-29. $^\dagger$ We care about all the articles, not just an individual sentence. The code
-below loops over the articles and saves the associated SAE scores. The
-representations are made at the individual token level, but we will want
-summaries of entire articles. For this, we'll sum up all the scores for each
-factor across all tokens in an article. One subtlety is that we merge all the
-factors into one tall matrix. This is going to make it easier to filter our
-DuckDB database by factor label when build our visualizations later.
+28. $^\dagger$ Before, we had extracted activations from just articles
+mentioning "pitch." But in many problems, we will want to navigate an entire
+collection of documents. SAEs are well suited to this setting.  The code below
+loops over the articles and saves the associated SAE scores. The representations
+are made at the individual token level, and we arrive at article-level summaries
+by adding each factor's scores across all tokens in an article. One subtlety is
+that we merge all the factors $V$ into one tall matrix. In our later
+visualizations, this format makes interacive filtering more straightforward.
 
     ```{python}
     #| label: sae-scores
@@ -931,8 +945,7 @@ DuckDB database by factor label when build our visualizations later.
     ```
 
     Let's apply this to 10K random articles from the news collection. We again
-    use a caching pattern to avoid recomputing this step if it's already been
-    done before.
+    use a cache to avoid recomputing the $z_k$ if it's already been done before.
 
     ```{r}
     #| label: pythia-articles-r
@@ -950,15 +963,16 @@ DuckDB database by factor label when build our visualizations later.
     }
     ```
 
-30. $^\dagger$ Working with 30,000 dimensions is tedious, even when we have dimensionality
-reduction methods like UMAP and PCA. To narrow our search, let's focus on
+29. $^\dagger$ With $K = 32768$ dimensions, we risk drowning topic-relevant
+factors in irrelevant variation. To simplify visualization, let's focus on
 factors that seem most promising. The idea is to look for those factors which
 are most concentrated within individual news sections, for example, those that
-are only ever active in articles related to sports. Our approach is relatively
-heuristic, but the results will make sense later. We'll compute the total factor
+are only ever active in articles related to sports. We compute the total factor
 score among articles for each topic (e.g., 800 for Sports, 200 for Business, 100
 for World, ...) and then compare the maximum with the sum. If a large fraction
-of the total is concentrated in one topic, we will call that factor pure.
+of the total is concentrated in one topic, we will call that factor pure^[This
+is admittedly heuristic, but this area is still actively researched and there is
+no clear best practice for how to navigate SAE factors.].
 
     ```{r}
     #| label: sae-factor-summary-r
@@ -988,8 +1002,9 @@ of the total is concentrated in one topic, we will call that factor pure.
         filter(factor_id %in% factor_summary$factor_id)
     ```
 
-31. $^\dagger$ Next, we save both the scores and the original articles to the file so that
-we can load them directly from disk in our mosaic visualizations later.
+30. $^\dagger$ Next, we save both the scores and the original articles to the
+file so that we can load them directly from disk into mosaic visualizations
+later.
 
     ```{r}
     #| label: save-sae
@@ -1009,20 +1024,13 @@ we can load them directly from disk in our mosaic visualizations later.
     write_csv(sae_articles, "data/sae_articles.csv")
     ```
 
-32. $^\dagger$ In our BERT example above, we made a UMAP of the original neuron activations.
-In the SAE literature, however, it's also common to make UMAPs of the associated
-SAE scores. The intuition is that the distances defined in this SAE space might
-be more meaningful than those in the original full representation space, making
-it easier to interpret the relationship between articles in the resulting UMAP.
-To that end, the UMAP below is constructed from a matrix of all scores across
-articles. One subtlety is that this matrix was constructed using only factors
-that passed the purity filter  above. We shouldn't be too surprised that the
-articles separate by topic, because we deliberately chose only those factors
-that are concentrated within topics.
+31. $^\dagger$ In our BERT example above, we made a UMAP of the original neuron
+activations.  Here, instead, we make a UMAP visualization of the SAE scores
+$z_k$. The intuition is that the distances defined in this SAE space are more
+meaningful than those in the original activation space, making it easier to
+interpret the relationship between articles in the resulting UMAP. To that end,
+the UMAP below is constructed from a matrix of all scores across articles.
 
-    Nonetheless, we do seem to find some interesting subgroups when we use this UMAP
-    representation. Brushing some of the clusters, we see very narrow collections of
-    articles related to Enron or Mozilla, for example.
 
     ```{r}
     #| label: sae-umap
@@ -1051,6 +1059,9 @@ that are concentrated within topics.
     sae_umap <- preproc(sae_umap_task, umap)
     ```
 
+    Like the SAE outputs, we save the UMAP embeddings to disk for later
+    reference.
+
     ```{r}
     #| label: write-csv
     sae_umap$data(cols = c("article_id", "V1", "V2")) |>
@@ -1058,6 +1069,15 @@ that are concentrated within topics.
         left_join(sae_articles, by = "article_id") |>
         write_csv("data/sae_umap_articles.csv")
     ```
+
+    One subtlety is that this matrix was constructed using only factors that passed
+    the purity filter  above. We shouldn't be too surprised that the articles
+    separate by topic, because we deliberately chose only those factors that are
+    concentrated within topics.  Nonetheless, we do seem to find some interesting
+    subgroups when we use this UMAP representation. Brushing some of the clusters,
+    we see very narrow collections of articles related to Southeast Asian elections
+    (small green-yellow cluster around (3, -1)) and fighting during the Iraq war
+    (green cluster around (-3, 7)).
 
 ```{ojs}
 //| label: sae-umap-view
@@ -1089,17 +1109,19 @@ sae_umap_view = {
 }
 ```
 
-33. $^\dagger$ To interpret the factors we simply look for the samples which have the
-highest magnitudes in that factor. Those samples should be most representative
-of what that factor means. This is an admittedly heuristic approach but is often
-enough to start drawing useful conclusions about the data.
+32. $^\dagger$ To interpret the factors we simply look for the samples which
+have the highest magnitudes in that factor. Formally, for any $k$, look for
+samples $n$ where the $k^{th}$ coordinate in $z_{n}$ is large. Those samples
+should be most representative of what that factor means.
 
 ```{ojs}
 //| label: sae-selections
 // The factor menu and the histogram brush both narrow the article table.
 factor_menu = vg.Selection.intersect();
 score_brush = vg.Selection.intersect();
-table_filter = vg.Selection.intersect({include: [factor_menu, score_brush]});
+table_filter = vg.Selection.intersect({
+     include: [factor_menu, score_brush]
+   });
 ```
 
 ```{ojs}
@@ -1143,21 +1165,22 @@ sae_factor_view = {
 }
 ```
 
-34. $^\dagger$ A similar process can be used to auto-encode imagery, and the motivation is
-similar. It gives us an objective way of finding more sharply defined features
-within samples, rather than just relying on low-dimensional (but rather coarse)
-atlases.
+33. $^\dagger$ SAEs can also be used to auto-encode imagery. It gives us an
+objective way of finding more sharply defined features within samples, rather
+than just relying on low-dimensional (rather coarse) atlases.
 
-35. $^\dagger$ You can imagine that we can now understand a much larger number of factors
-than we could have with PCA. There each sample was somewhat related to each
-factor dimension, and those dimensions are mainly related to global
-characteristics that reflect shared variation across the data. Now there's only
-a small subset and the meaning of each factor is relatively narrow. This turns
-out to be extremely useful in building a more granular view of larger data sets.
+34. $^\dagger$ You can imagine that we can now understand much more variation
+than we could have with PCA. There, each sample was usually related to every
+factor dimension, and those dimensions were chosen to reflect shared variation
+across the data. Now there's only a small subset and the meaning of each factor
+is relatively narrow. This turns out to be extremely useful in building a more
+granular view of larger data sets.
 
-36. $^\dagger$ These models have been used more recently to understand popular large
-language models and biological sequence model representations. It is beyond the
-scope of this class but once the models are represented in this way, it also
-becomes possible to apply certain kinds of "surgery" to modify the
-representations in downstream tasks. This can be useful in controlling proteins
-for protein design or removing sensitive information for AI safety.
+35. $^\dagger$ These models have recently been applied to novel applications,
+for example in biology and AI safety.  It is beyond the scope of this class but
+once the models are represented in this way, it also becomes possible to apply
+certain kinds of "surgery" to modify the representations in downstream tasks^[I
+teach an interpretability class that discusses, here are the
+[notes](https://github.com/krisrs1128/stat479_notes).]. This can be useful in
+controlling proteins for protein design or removing sensitive information for AI
+safety [@simon2025interplm; @sae_lens].

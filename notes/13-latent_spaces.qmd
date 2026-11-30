@@ -57,10 +57,14 @@ and words along columns, with a one if the word is present and a zero otherwise.
 But now we've lost all the information about the order of the words. It's like
 shredding a document before analyzing it.
 
+    ![](figures/bag_of_words.jpeg){width=80%}
+
    Similarly we could try to represent an image using pixels as columns and storing
    the pixel intensity within each entry. But this means if we see the same object
    but reflected along the vertical axis, the new sample will look completely
    different in our table.
+
+    ![](figures/image_representation_invariance.jpeg){width=80%}
 
 3. There is a concrete way forward though. In the two decades deep learning has
 made it possible to extract meaningful representations of these more abstract
@@ -76,10 +80,10 @@ collections of more complicated structured data.
 
    - When we want to navigate a collection of interest.  We might want to
    analyze the text of a large collection of scientific papers
-   [@transmitter2025state]. Or maybe we want to visualize the effects of deforestation using satellite and drone
-   imagery [@ma2026earth].
+   [@transmitter2025state]. Or maybe we want to visualize the effects of
+   deforestation using satellite and drone imagery [@ma2026earth].
 
-   ![](figures/neuroscience_map.png){width=80%}
+   ![Figure from [@transmitter2025state].](figures/neuroscience_map.png){width=80%}
 
    - Alternatively we might be interested in the models themselves. This is the
    focus of a lot of recent work in the fairness and interpretability
@@ -87,7 +91,7 @@ collections of more complicated structured data.
    different settings becomes important and visualization is a key tool for
    making sense of how these models behave.
 
-   ![](figures/sycophancy.png){width=80%}
+   ![Figure from [@bricken2023monosemanticity].](figures/sycophancy.png){width=80%}
 
 5. To get to this endpoint we'll first discuss how deep learning models
 represent a single sample, like one image or sentence. We'll see then how to
@@ -102,16 +106,16 @@ the representation spaces learned by deep learning models.
 slightly modifies the representation of an input to extract more meaningful
 features from it. Formally, let $x$ be the input, define modules ("layers"),
 
-   $h^{l} = f_{l}\left(h^{l - 1}; \theta_{l}\right)$
+   $$h^{l} = f_{l}\left(h^{l - 1}; \theta_{l}\right)$$
 
    and chain them together,
 
-   $x \xrightarrow{f_1} h^{1} \xrightarrow{f_{2}} \dots \xrightarrow{f_{L}} h^{L}$.
+   $$x \xrightarrow{f_1} h^{1} \xrightarrow{f_{2}} \dots \xrightarrow{f_{L}} h^{L}.$$
 
-   The motivation for the deep approach is that later representations $h^{l}$
-   tend to learn higher-level features.
+   The motivation for deep learning is that later representations $h^{l}$ tend
+   to learn higher-level features.
 
-   ![](figures/yoshua_bengio_representations.png){width=40%}
+   ![Figure from [@bengio2009learning].](figures/yoshua_bengio_representations.png){width=40%}
 
 7. This is a little abstract so let's work through a concrete example with text
 data.  To represent a document, we use a sequence of "tokens." These are words
@@ -256,7 +260,7 @@ selectively activate on tokens coming from more complex concepts.
     of which are non-obvious features that were never explicitly fed into the model.
     Neurons in the initial layers don't exhibit this behavior.
 
-    ![](figures/karpathy_sequences.png){width=80%}
+    ![Figure from [@karpathy2015visualizing].](figures/karpathy_sequences.png){width=80%}
 
     We will see something similar with our pretrained model once we give it more examples.
 
@@ -335,7 +339,7 @@ tokens in all the samples, and then organize them into a samples-by-neurons
 matrix (e.g., by averaging $h^{l}$ from all tokens in a sample). This is a
 high-dimensional matrix so we can now use methods like PCA or UMAP.
 
-    [cartoon sketch]
+![](figures/neuron_activation_matrices.jpeg){width=70%}
 
 15. Let's work through an example. The block below downloads the AG News Corp
 text corpus. The full collection samples articles across many topics, like

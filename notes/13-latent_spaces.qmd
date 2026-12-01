@@ -52,11 +52,11 @@ text, images, audio, for example. In our last notes, we saw that we could
 arrange images and text data into high-dimensional data tables and then use
 methods like PCA and UMAP. But this has its own limitations.
 
-2. To make this concrete imagine working with a text collection. One way to
-represent the samples as a matrix would be to organize the documents along rows
-and words along columns, with a one if the word is present and a zero otherwise.
-But now we've lost all the information about the order of the words. It's like
-shredding a document before analyzing it.
+2. For example, imagine working with a text collection. One way to represent the
+samples as a matrix would be to organize the documents along rows and words
+along columns, with a one if the word is present and a zero otherwise.  But now
+we've lost all the information about the order of the words. It's like shredding
+a document before analyzing it.
 
     ![](figures/bag_of_words.jpeg){width=80%}
 
@@ -70,12 +70,11 @@ shredding a document before analyzing it.
 3. There is a concrete way forward though. In the two decades deep learning has
 made it possible to extract meaningful representations of these more abstract
 objects [@lee2009convolutional; @mikolov2013distributed; @chen2020simple].
-Since our primary focus is visualization, we
-won't discuss the mechanics of deep learning models or how exactly they are
-trained. But we'll
-learn enough about their architectures so that we can fruitfully use them to
-define latent spaces through which we can visualize and navigate across
-collections of more complicated structured data.
+Since our primary focus is visualization, we won't discuss the mechanics of deep
+learning models or how they are trained. But we'll learn enough about their
+architectures so that we can fruitfully use them to define latent spaces through
+which we can visualize and navigate across collections of more complicated
+structured data.
 
 4. The techniques we describe here are helpful for two use cases:
 
@@ -113,8 +112,9 @@ features from it. Formally, let $x$ be the input, define modules ("layers"),
 
    $$x \xrightarrow{f_1} h^{1} \xrightarrow{f_{2}} \dots \xrightarrow{f_{L}} h^{L}.$$
 
-   The motivation for deep learning is that later representations $h^{l}$ tend
-   to learn higher-level features.
+   Each of these $h^{l}$ are vectors derived by calling $f_l$ on its input. We
+   will call the $h^{l}$ _representations_.  motivation for deep learning is
+   that later representations $h^{l}$ tend to learn higher-level features.
 
    ![Figure from [@bengio2009learning].](figures/yoshua_bengio_representations.png){width=40%}
 
@@ -161,14 +161,15 @@ h^{1} \dots$ above. Suppose we began with,
 
    Those numbers are just arbitrary IDs associated with each token. We can see
    the original the tokens below^[`CLS` is a placeholder text used in this
-   tokenizer that sometimes is used to help model training. We don't need to
-   worry about it for our applications.]
+   tokenizer that sometimes is used to summarize an entire sentence.]
 
    ```{python}
    # word representations
    tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
    print(tokens)
    ```
+
+_Exercise: Experiment with the interactive tokenizer [here](https://context-lab.com/llm-course/demos/tokenization/). How do different tokenizers handle equations? bullet lists? Made up words?_
 
 8. Aside: In this note we are mixing Python and R code. The reason is that the most
 mature pretrained models are hosted in Python packages but we still want to make
@@ -228,8 +229,12 @@ h^{L}$.
    layer_one[:10]
    ```
 
-   If we pass in a different sentence, we'll get the same shape of output but
-   the values will change.
+   Notice that the sentence below also starts with "Hello," but the values in
+   the the first column have changed. This is because the representation of each
+   token is dependent on its context. So, we are not simply "shredding"
+   documents before analysis. In the terminology of deep learning, the pattern
+   of neuron activations has learned to represent the specific characteristics
+   of the sample.
 
    ```{python}
    #| label: second-sentence
@@ -241,12 +246,7 @@ h^{L}$.
    layer_one2[:10]
    ```
 
-   In the terminology of deep learning, the pattern of neuron activations has
-   learned to represent the specific characteristics of the sample. One
-   important fact is that a token's activations depend on its context. The
-   activations for the same token `sentence` in the two phrases above are not
-   the same, because their context was different. So, we are not simply
-   "shredding" documents before analysis.
+_Exercise: The first sentence we processed had shape $\left(1, 10, 768\right)$. What do you think would be the processed shape of the second sentence? What about the sentence, "Hello world"?_
 
 10. We briefly mentioned above that layers lower in the network tend to reflect
 surface-level features of the input while those near the end of the network
@@ -263,7 +263,7 @@ selectively activate on tokens coming from more complex concepts.
 
     ![Figure from [@karpathy2015visualizing].](figures/karpathy_sequences.png){width=80%}
 
-    We will see something similar with our pretrained model once we give it more examples.
+    We will see something similar with our model once we give it more examples.
 
 11. Even though the discussion so far has been about text, similar logic applies
 to images. Instead of tokenizing by breaking a sentence into words, we break an
@@ -361,7 +361,7 @@ politics, sports, business, and technology.
     on the question: How does the meaning of the word "pitch" depend on its
     context? In linguistics, this is called polysemy, and the question of
     whether deep learning models are sensitive to polysemy was first studied in
-    [@tenney2019bert].
+    [@coenen2019].
 
     ```{r}
     #| label: pitch-subset
@@ -375,11 +375,12 @@ politics, sports, business, and technology.
 first step instantiates the tokenizer and pre-trained model. The `.eval()` call
 ensures that training-specific adjustments^[For example, dropout regularization
 or batch normalization. But if you haven't taken a deep learning course before,
-don't worry about what these terms mean.] are omitted.
+don't worry if you have not heard these terms before.] are omitted.
 
     ```{python}
     #| label: bert-tokenizer
     #| results: false
+    #| collapse: true
     import torch
     from transformers import AutoModel, AutoTokenizer
 
@@ -389,7 +390,7 @@ don't worry about what these terms mean.] are omitted.
     ```
 
     Next, we loop over all the example sentences and extract the associated
-    final layer $h^{L}$ representations `out = bert(...)` just for the word
+    final layer $h^{L}$ representations `h = bert(...)` just for the word
     "pitch" the first time it appears in the sentence^[This constructs the
     samples $\times$ neurons matrix we discussed above, but using a strategy
     other than averaging]. This helper function contains the main logic.
@@ -403,7 +404,7 @@ don't worry about what these terms mean.] are omitted.
 
         # loop over sentences
         for start in range(0, len(text), batch_size):
-            encoded = bert_tokenizer(
+            tokenized = bert_tokenizer(
                 text[start : start + batch_size],
                 padding=True,
                 truncation=True,
@@ -411,19 +412,23 @@ don't worry about what these terms mean.] are omitted.
                 return_tensors="pt",
             )
 
-            # get representations for the target token
+            # get representations for all the tokens
             with torch.no_grad():
-                out = bert(
-                    **encoded,
+                h = bert(
+                    **tokenized,
                     output_hidden_states=True,
                 )
 
-            # get the representation for the target token
-            word_index = encoded["input_ids"] == target_id
+            # find the index of the target token ("pitch")
+            word_index = tokenized["input_ids"] == target_id
             word_index = word_index.int().argmax(dim=1)  # first occurrence
+
+            # get size of the current batch (possibly less than batch_size)
             batch_index = torch.arange(len(word_index))
+
+            # append to the running list
             batch_embeddings.append(
-                out.hidden_states[layer][batch_index, word_index]
+                h.hidden_states[layer][batch_index, word_index]
             )
 
         return torch.cat(batch_embeddings).numpy()
@@ -439,6 +444,11 @@ don't worry about what these terms mean.] are omitted.
     context_embeddings[1:10, 1:4]
     ```
 
+_Exercise: How many rows and columns are in `context_embeddings`? What do they correspond to?_
+
+_Exercise: Compare the `embed_text` function above to the diagram in point (14). How would you modify the diagram to make it match the function? Alternatively, how would you modify the function to match the diagram?_
+
+
 17. Next we run UMAP on this matrix using the same `mlr3pipelines` approach from
 the dimensionality reduction notes. Most articles are about sports (not
 surprising, considering the word pitch). But we do see some additional
@@ -453,7 +463,7 @@ clustering structure. To better understand that, we'll use interactivity.
         as_task_unsupervised()
     polysemy_task$set_col_roles(names(ag_news), remove_from = "feature")
 
-    umap <- po("umap", n_neighbors = 15, min_dist = 0.15, metric = "cosine", n_threads = 1)
+    umap <- po("umap", n_neighbors = 15, min_dist = 0.15)
     polysemy_umap <- preproc(polysemy_task, umap)
     polysemy_scores <- polysemy_umap$data(cols = c("text", "section", "V1", "V2")) |>
         rename(UMAP1 = V1, UMAP2 = V2)
@@ -603,7 +613,8 @@ from.
             style = str_replace_all(style, "_", " ")
         )
 
-    paintings
+    paintings |>
+        select(id, artist, genre, style, everything())
     ```
 
     If you run the notebook yourself, you'll see data saved into a folder
@@ -641,6 +652,7 @@ respectively) into numerical activations.
     #| label: embed-wikiart-model
     #| results: false
     #| message: false
+    #| collapse: true
     import numpy as np
     import torch
     from PIL import Image
@@ -718,6 +730,11 @@ respectively) into numerical activations.
     embedding[1:5, 1:7]
     ```
 
+_Exercise: Compare and contrast the `embed_text` and `embed_images` functions. Which blocks from the two functions correspond to one another, and which are specific to their problem domain?_
+
+_Exercise: Visit the `dinov2-small` [documentation](https://huggingface.co/docs/transformers/en/model_doc/dinov2) and look for some related models for image feature extraction. When might you prefer `dinov2-small` compared to an alternative?_
+
+
 21. As before, we can use dimensionality reduction to navigate these data. In
 the scatterplot below, each point is one artwork. Reassuringly, works from the
 same category tend to be placed near to one another. Clusters that are more
@@ -732,7 +749,7 @@ types of artwork can also be created with sketches.
         as_task_unsupervised()
     painting_task$set_col_roles(names(paintings), remove_from = "feature")
 
-    umap <- po("umap", n_neighbors = 15, min_dist = 0.15, metric = "cosine", n_threads = 1)
+    umap <- po("umap", n_neighbors = 15, min_dist = 0.15)
     painting_umap <- preproc(painting_task, umap)
     painting_map <- painting_umap$data(cols = c(names(paintings), "V1", "V2")) |>
         rename(UMAP1 = V1, UMAP2 = V2)
@@ -743,7 +760,7 @@ types of artwork can also be created with sketches.
         coord_equal() +
         labs(x = "UMAP 1", y = "UMAP 2", color = "WikiArt genre")
 
-    # Make the map available to the later vgplot cell.
+    # Make the map available to the later vgplot call.
     write_csv(
         painting_map |> select(UMAP1, UMAP2, path),
         "data/painting_map.csv"
@@ -822,6 +839,8 @@ painting_map_plot = {
 }
 ```
 
+_Exercise: Explain each block of the mosaic code above. What is its role, and how does it relate to the other blocks?_
+
 ## Sparse Autoencoders
 
 23. $^\dagger$ In the examples we've looked at so far, there's actually not that
@@ -833,18 +852,20 @@ ones too? The idea that we could reduce this to a two-dimensional atlas becomes
 a little bit dubious.
 
 24. $^\dagger$ A relatively recent alternative is to use a model called a sparse
-autoencoder. While PCA and UMAP reduce dimension, sparse autoencoders expand
-dimensions.
+autoencoder. Remember that PCA and UMAP reduce dimension.
+
 
     ![](figures/encode_decode-reduce.png){width=40%}
 
-    This might seem counterintuitive but the logic is that in this expanded space
-    each dimension has a very clear interpretation (this is unlike the original
-    activation space). For a mathematical analogy think of this as learning a new
-    coordinate system. Just like how sometimes polar coordinates can be more useful
-    than Cartesian coordinates, the autoencoder coordinates can be more meaningful
-    than the original representation's coordinates. Since we are working with such
-    rich data, we'll want many interpretable axes to navigate it.
+    In contrast, sparse autoencoders expand dimensions.  This might seem
+    counterintuitive but the logic is that in this expanded space each dimension
+    has a very clear interpretation (this is unlike the original activation
+    space). For a mathematical analogy think of this as learning a new
+    coordinate system. Just like how sometimes polar coordinates can be more
+    useful than Cartesian coordinates, the autoencoder coordinates can be more
+    meaningful than the original representation's coordinates. Since we are
+    working with such rich data, we'll want many interpretable axes to navigate
+    it.
 
     ![](figures/encode_decode-expand.png){width=40%}
 
@@ -861,6 +882,9 @@ analogous to the loadings.
     this class. But the consequences are interesting. We can now think of each
     sample as only activating on _some small subset_ of associated factors.
 
+_Exercise: Which columns of $V$ are relevant in the approximation $\hat{x}_{n}$
+for sample $x_{n}$?_
+
     **Implementation**
 
 26. $^\dagger$ Properly training an SAE requires many more samples than a simple
@@ -868,15 +892,16 @@ PCA, and it can be a bit time consuming. Fortunately, there are many pre-trained
 SAEs available on sites like HuggingFace, and we can use them to extract $z_n$
 from model activations. Each SAE is tailored to activations from a particular
 deep learning model. E.g., if we got activations from BERT or DinoV2, we need to
-make sure to use an SAE trained on those activations.  Since in the example
+make sure to use an SAE trained on those activations. Since in the example
 below we'll use a pretrained SAE from `EleutherAI`, we'll use activations from a
-`pythia` model that was used during training^[I realize that the names in this
-paragraph are all quite absurd, alas this is the world we live in.].
+`pythia` model that was used during its training^[I realize that the names in
+this paragraph are all quite absurd, alas this is the world we live in.].
 
     ```{python}
     #| label: pythia-model
     #| results: false
     #| message: false
+    #| collapse: true
     import pandas as pd
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -887,8 +912,8 @@ paragraph are all quite absurd, alas this is the world we live in.].
     ```
 
     The helper below extracts the activations from layer 5 for a single string
-    of text. It uses the same pattern from the BERT example. We end up with
-    activations for each token and neuron.
+    of text. It uses the same pattern from the BERT example, just written more
+    compactly. We end up with activations for each token and neuron.
 
     ```{python}
     #| label: pythia-activations
@@ -901,13 +926,13 @@ paragraph are all quite absurd, alas this is the world we live in.].
         return output.hidden_states[layer][0]
 
 
-    example = "How can I visualize, you, text snippet???"
+    example = "How can I visualize you, text snippet???"
     pythia_activations(example).shape # number of tokens x number of neurons
     ```
 
 27. $^\dagger$ The block below loads an accompanying SAE that has already been
-trained on the activations from the pythia model. The final SAE has $K = 32,000$
-latent factors.
+trained on the activations from the pythia model. The final SAE has $K = 32768$
+latent factors, which is where the `32k` in the string below comes from.
 
     ```{python}
     #| label: sae-ag-news
@@ -932,16 +957,21 @@ visualizations, this format makes interacive filtering more straightforward.
     ```{python}
     #| label: sae-scores
     def sae_scores(text, sae):
+
+        # loop over articles
         result = []
         for article_id, article in enumerate(text, start=1):
             with torch.no_grad():
                 encoded = sae.encode(pythia_activations(article))
 
+            # store scores into a DataFrame
             scores = pd.DataFrame({
                 "article_id": article_id,
                 "factor_id": encoded.top_indices.ravel().numpy(),
                 "score": encoded.top_acts.ravel().numpy(),
             })
+
+            # average across all tokens in an article
             result.append(
                 scores.groupby(["article_id", "factor_id"], as_index=False)["score"].sum()
             )
@@ -968,16 +998,18 @@ visualizations, this format makes interacive filtering more straightforward.
     }
     ```
 
-29. $^\dagger$ With $K = 32768$ dimensions, we risk drowning topic-relevant
-factors in irrelevant variation. To simplify visualization, let's focus on
-factors that seem most promising. The idea is to look for those factors which
-are most concentrated within individual news sections, for example, those that
-are only ever active in articles related to sports. We compute the total factor
-score among articles for each topic (e.g., 800 for Sports, 200 for Business, 100
-for World, ...) and then compare the maximum with the sum. If a large fraction
-of the total is concentrated in one topic, we will call that factor pure^[This
-is admittedly heuristic, but this area is still actively researched and there is
-no clear best practice for how to navigate SAE factors.].
+_Exercise: In the `sae_scores` function, does `encoded` correspond to $x_n$, $\hat{x}_n$, $z_n$, $V$, or $c$?_
+
+29. $^\dagger$ Working through $K = 32768$ is a complicated task.  To simplify
+visualization, let's focus on factors that seem most promising. The idea is to
+look for those factors which are most concentrated within individual news
+sections, for example, those that are only ever active in articles related to
+sports. We compute the total factor score among articles for each topic (e.g.,
+800 for Sports, 200 for Business, 100 for World, ...) and then compare the
+maximum with the sum. If a large fraction of the total is concentrated in one
+topic, we will call that factor pure^[This is admittedly heuristic, but this
+area is still actively researched and there is no clear best practice for how to
+navigate SAE factors.].
 
     ```{r}
     #| label: sae-factor-summary-r
@@ -986,16 +1018,19 @@ no clear best practice for how to navigate SAE factors.].
 
     factor_summary <- scores_long |>
         left_join(select(ag_news_sae, article_id, section), by = "article_id") |>
+        # total score by section and factor
         summarize(
             mass = sum(score),
             n_articles = n(),
             .by = c(factor_id, section)
         ) |>
+        # how pure is each factor?
         summarize(
             purity = max(mass) / sum(mass),
             n_articles = sum(n_articles),
             .by = factor_id
         ) |>
+        # find the purest (but still well-represented) articles
         filter(n_articles >= min_articles) |>
         slice_max(purity, n = n_factors, with_ties = FALSE) |>
         mutate(
@@ -1025,7 +1060,7 @@ later.
     scores_top |>
         left_join(select(factor_summary, factor_id, factor_label), by = "factor_id") |>
         write_csv("data/sae_scores.csv")
-    jsonlite::write_json(as.character(factor_summary$factor_label), "data/sae_factor_labels.json")
+    write_json(as.character(factor_summary$factor_label), "data/sae_factor_labels.json")
     write_csv(sae_articles, "data/sae_articles.csv")
     ```
 
@@ -1114,6 +1149,8 @@ sae_umap_view = {
 }
 ```
 
+_Exercise: Interact with the visualization until you find one pattern that you think is interesting. What is one check (for either the UMAP or SAE steps) that would consider to make sure the result is stable and not sensitive to technical choices?_
+
 32. $^\dagger$ To interpret the factors we simply look for the samples which
 have the highest magnitudes in that factor. Formally, for any $k$, look for
 samples $n$ where the $k^{th}$ coordinate in $z_{n}$ is large. Those samples
@@ -1189,3 +1226,13 @@ teach an interpretability class that discusses, here are the
 [notes](https://github.com/krisrs1128/stat479_notes).]. This can be useful in
 controlling proteins for protein design or removing sensitive information for AI
 safety [@simon2025interplm; @sae_lens].
+
+### Objectives
+
+- Define tokenization and describe how it can be applied to text and image data.
+- Explain the `hidden_states` output of a pretrained model when applied to a sample of interest.
+- Compare and contrast hidden representations $h$ derived from deep learning models with the raw pixel or word count representations of image and text data.
+- Create dimensionality reduction visualizations of deep learning representations to solve document and image navigation problems.
+- Analyze a deep learning representation visualization using langauge from the interaction taxonomy.
+- Compare and contrast the scores $z_n$ from an sparse autoencoder with i) the hidden representations $h$ directly returned by a deep learning model and ii) the raw text or image representations.
+- Apply interactive visualization techniques to identify and interpret factors from a sparse autoencoder.

@@ -121,8 +121,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="conceptual">Conceptual</h3>
 <p><strong>How to read</strong></p>
 <ol type="1">
-<li><a href="#fig-example-tree" class="quarto-xref">Figure&nbsp;1</a> shows node-link and adjacency visualizations of the same tree. These encodings can be applied to general graph data.</li>
-</ol>
+<li><p><a href="#fig-example-tree" class="quarto-xref">Figure&nbsp;1</a> shows node-link and adjacency visualizations of the same tree. These encodings can be applied to general graph data.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-example-tree" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -136,10 +135,8 @@ Figure&nbsp;1: The subtitles here and in the next figure are structured like <co
 </figure>
 </div>
 </div>
-</div>
-<ol type="1">
-<li>Here is the same tree shown with alternative, tree-specific encodings. Notice the trade-offs with our previous views. For example, the treemap view makes it easy to compare totals across leaf nodes (which is impossible to see in, say, the node-link view), but the parent-child relationships require more effort to recognize<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</li>
-</ol>
+</div></li>
+<li><p>Here is the same tree shown with alternative, tree-specific encodings. Notice the trade-offs with our previous views. For example, the treemap view makes it easy to compare totals across leaf nodes (which is impossible to see in, say, the node-link view), but the parent-child relationships require more effort to recognize<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -149,10 +146,8 @@ Figure&nbsp;1: The subtitles here and in the next figure are structured like <co
 </figure>
 </div>
 </div>
-</div>
-<ol type="1">
-<li>Edge bundling applies when we want to draw links between leaf nodes in a tree. Rather than drawing straight lines connecting the leaves, we curve the edges towards the ancestors. For example, here the leaf nodes are organized on a non-circular dendrogram. Since we haven’t applied the curve-towards-ancestors force, we can’t even see the edges connecting the nodes.</li>
-</ol>
+</div></li>
+<li><p>Edge bundling applies when we want to draw links between leaf nodes in a tree. Rather than drawing straight lines connecting the leaves, we curve the edges towards the ancestors. For example, here the leaf nodes are organized on a non-circular dendrogram. Since we haven’t applied the curve-towards-ancestors force, we can’t even see the edges connecting the nodes.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -185,10 +180,8 @@ Figure&nbsp;1: The subtitles here and in the next figure are structured like <co
 </div>
 </div>
 </div>
-<p><strong>Important decisions (for a given view)</strong></p>
-<ol type="1">
-<li>For a given encoding, there are important decisions that can influence how easily different visual comparisons can be made. We introduced vocabulary for describing these decisions and gave some examples</li>
-</ol>
+<p><strong>Important decisions (for a given view)</strong></p></li>
+<li><p>For a given encoding, there are important decisions that can influence how easily different visual comparisons can be made. We introduced vocabulary for describing these decisions and gave some examples</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-decisions" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -202,8 +195,7 @@ Figure&nbsp;2: Within a specific visual encoding, there are choices that make a 
 </figure>
 </div>
 </div>
-</div>
-<ol type="1">
+</div></li>
 <li><p>For node-link diagrams, it’s important to answer,</p>
 <ul>
 <li>What *8layout algorithm** to use? This is how the nodes get placed into 2D coordinates. For example, force-directed layouts were organized according to spring forces.</li>
@@ -216,12 +208,9 @@ Figure&nbsp;2: Within a specific visual encoding, there are choices that make a 
 <li>Which node or data <strong>attributes to graphically encode</strong>? Nodes attributes can be shown using points along the row and column margins, and edges attributes can be encoded using the fill color of the adjacency matrix tile.</li>
 <li>Is your network <strong>directed or undirected</strong>? If undirected, you should mirror the tile marks across the diagonal.</li>
 </ul></li>
-<li><p>For circle packing, treemap, and icicle views, the main question is what variable sets the area/width for the leaf nodes. For hierarchical edge bundling, we have to decide on the hierarchy that bundles the edges together.</p></li>
-</ol>
-<p><strong>Important decisions (choosing between views)</strong></p>
-<ol type="1">
-<li>Beyond discussing decisions relevant to a specific view, we described the factors that might influence the choice of encoding. The table below summarizes the main considerations for deciding detween node-link or adjacency matrix views for general graphs.</li>
-</ol>
+<li><p>For circle packing, treemap, and icicle views, the main question is what variable sets the area/width for the leaf nodes. For hierarchical edge bundling, we have to decide on the hierarchy that bundles the edges together.</p>
+<p><strong>Important decisions (choosing between views)</strong></p></li>
+<li><p>Beyond discussing decisions relevant to a specific view, we described the factors that might influence the choice of encoding. The table below summarizes the main considerations for deciding detween node-link or adjacency matrix views for general graphs.</p>
 <div id="tbl-choose-general" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-choose-general-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -278,17 +267,15 @@ Table&nbsp;1: General graph layouts
 </table>
 </div>
 </figure>
-</div>
-<ol type="1">
-<li>For tree layouts, the main factor was whether we cared about topology (in which case a node-link diagram was good) or amounts-per-leaf, in which case we should use enclosure-based (circle packing or treemap) visualizations. Icicle plots were an intermediate option between the node-link and enclosure visualizations, because we could navigate topology by tracing paths down the icicles.</li>
+</div></li>
+<li><p>For tree layouts, the main factor was whether we cared about topology (in which case a node-link diagram was good) or amounts-per-leaf, in which case we should use enclosure-based (circle packing or treemap) visualizations. Icicle plots were an intermediate option between the node-link and enclosure visualizations, because we could navigate topology by tracing paths down the icicles.</p></li>
 </ol>
 </section>
 <section id="implementation" class="level3">
 <h3 class="anchored" data-anchor-id="implementation">Implementation</h3>
 <p><strong>Building <code>ggraph</code> plots</strong></p>
-<ol type="1">
-<li>We discussed how <code>ggraph</code> was the grammar-of-graphics analog for network and tree data. It assumes a <code>tbl_graph</code> input data structure (details below). Here are a few of the most important functions.</li>
-</ol>
+<ol start="10" type="1">
+<li><p>We discussed how <code>ggraph</code> was the grammar-of-graphics analog for network and tree data. It assumes a <code>tbl_graph</code> input data structure (details below). Here are a few of the most important functions.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 17%">
@@ -311,67 +298,135 @@ Table&nbsp;1: General graph layouts
 <tr class="even">
 <td><code>geom_edge_link()</code></td>
 <td>node-link</td>
-<td>In node link diagrams, this draws the links. You can use <code>aes()</code> to set color and line widths.</td>
+<td>In node link diagrams, this draws the links. We used <code>aes()</code> to set color and line widths.</td>
 </tr>
 <tr class="odd">
-<td><code>geom_edge_fan()</code></td>
-<td>node-link</td>
-<td>spreads out repeated edges between the same pair</td>
-</tr>
-<tr class="even">
 <td><code>geom_edge_tile()</code></td>
 <td>adjacency matrix</td>
-<td><code>mirror = TRUE</code>, <code>aes(fill = combined_score)</code></td>
-</tr>
-<tr class="odd">
-<td><code>geom_conn_bundle()</code></td>
-<td>edge bundling</td>
-<td><code>data = get_con(from = from, to = to)</code>, <code>alpha = 0.1</code></td>
+<td>In adjacency matrices, this encodes the edges. We used <code>mirror = TRUE</code> to make a directed graph look undirected. We used <code>aes()</code> to change the tile colors.</td>
 </tr>
 <tr class="even">
 <td><code>geom_node_point()</code></td>
-<td>node-link, matrix margins</td>
-<td><code>aes(col = log_degree, size = log_degree)</code>; <code>x = -1</code> or <code>y = 1</code> in a matrix</td>
+<td>node-link, adjacency matrix</td>
+<td>We used points both node-link diagrams and to encode node attributes along the margins of adjacency matrix views. We used <code>aes()</code> to encode attributes with color and size.</td>
 </tr>
 <tr class="odd">
 <td><code>geom_node_text()</code>, <code>geom_node_label()</code></td>
-<td>any</td>
-<td><code>aes(label = shortName)</code></td>
+<td>node-link, adjacency matrix</td>
+<td>We coudl replace <code>geom_node_point()</code> with this when we wanted to show text where we would have otherwise just had circles. <code>label</code> works like <code>text</code> but draws a small border around the text.</td>
 </tr>
 <tr class="even">
-<td><code>geom_node_circle()</code></td>
-<td>circle packing</td>
-<td><code>aes(fill = depth)</code></td>
-</tr>
-<tr class="odd">
 <td><code>geom_node_tile()</code></td>
 <td>treemap, icicle</td>
-<td><code>aes(fill = depth)</code>; <code>aes(y = -y)</code> for the icicle</td>
-</tr>
-<tr class="even">
-<td><code>scale_edge_fill_distiller()</code>, <code>labs(edge_fill = ...)</code></td>
-<td>edge scales</td>
-<td>edge aesthetics take the <code>edge_</code> prefix</td>
+<td>This draws the rectangular nodes in both treemap and icicle plots. The difference is that for icicles you have to set the <code>y</code> attribute to give the icicle depth.</td>
 </tr>
 <tr class="odd">
-<td><code>scale_y_reverse()</code>, <code>coord_fixed()</code></td>
-<td>matrix, circle packing, treemap</td>
-<td>first row on top; square cells, round circles</td>
+<td><code>geom_node_circle()</code></td>
+<td>circle packing</td>
+<td>This draws circles in circle packing layouts.</td>
 </tr>
 <tr class="even">
-<td><code>facet_wrap(~year)</code></td>
-<td>any</td>
-<td>one panel per value of an edge attribute</td>
+<td><code>geom_conn_bundle()</code></td>
+<td>edge bundling</td>
+<td>This was the layer that draws the edges in an edge bundling plot.</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Beyond these geoms and layouts, we discussed how many concepts from ggplot2 had direct analogs in ggraph. For example, we could apply faceting and use patchwork for small multiples and multiform plots, respectively. We could also add scales and labels.</p>
+<p><strong>Preparing <code>tidygraph</code> data</strong></p></li>
+<li><p>A <code>tbl_graph</code> has two tables for node and edge data, respectively. We could build one using the <code>tbl_graph</code> command, which needs one data frame each for nodes and edges.</p></li>
+<li><p>Graphs can be mutated and joined similarly to data frames. When mutating graphs, we need to specify whether we are mutating nodes or edges, using either the <code>activate()</code> function or <code>%N&gt;%</code>, <code>%E&gt;%</code> pipe shorthand.</p>
+<div style="display: flex; justify-content: space-between; align-items: flex-start;">
+<div style="flex: 0 0 40%; font-size: 0.85em; text-align: center;">
+<em>G1 |&gt; mutate(favorite_color = ...)</em>
+
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">id</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">favorite_color</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">red</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">blue</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">blue</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">red</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Preparing <code>tidygraph</code> data</strong></p>
+
+</div>
+<div style="flex: 0 0 40%; font-size: 0.85em; text-align: center;">
+<em>G1 %E&gt;% mutate(weight = ...)</em>
+
+<table class="table table-sm caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;" data-quarto-table-cell-role="th">from</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">to</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div></li>
+<li><p>To join a graph, we consider the union of nodes and edges in the graph sot be joined.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-join-graphs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-join-graphs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="final_review_files/figure-html/fig-join-graphs-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-join-graphs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Example join operations
+</figcaption>
+</figure>
+</div>
+</div>
+</div></li>
+<li><p>We gave examples of graph-specific summaries that are built into tidygraph. We could assign nodes to clusters using <code>mutate</code> with <code>group_louvain()</code> and we could compute the neighborhood sizes using <code>local_size()</code>.</p></li>
+</ol>
 </section>
 <section id="practice" class="level3">
 <h3 class="anchored" data-anchor-id="practice">Practice</h3>
-<ol type="1">
-<li>Here is a past exam problem on network visualization</li>
-</ol>
+<ol start="16" type="1">
+<li><p>Here is a past exam problem on network visualization</p>
 <blockquote class="blockquote">
 <p>Circle all TRUE or FALSE statements below about network visualization.</p>
 <ol type="a">
@@ -389,7 +444,8 @@ Table&nbsp;1: General graph layouts
 <li>TRUE or FALSE The <code>treemap</code> and <code>circlepack</code> layouts in <code>ggraph</code> can be used to visually represent enclosure relationships between nodes in a graph.</li>
 <li>TRUE or FALSE The adjacency matrix visualization of a directed graph will generally be symmetric across the diagonal.</li>
 </ol>
-</blockquote>
+</blockquote></li>
+</ol>
 </section>
 </section>
 

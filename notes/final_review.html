@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Kris Sankaran">
-<meta name="dcterms.date" content="2026-10-20">
+<meta name="dcterms.date" content="2026-12-08">
 
 <title>Final Review</title>
 <style>
@@ -103,7 +103,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">October 20, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -131,7 +131,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <img src="final_review_files/figure-html/fig-example-tree-1.png" class="img-fluid figure-img" width="768">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-example-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: The subtitles are structured like <code>'layout' + {relevant geom}</code>.
+Figure&nbsp;1: The subtitles here and in the next figure are structured like <code>'layout' + {relevant geom}</code>.
 </figcaption>
 </figure>
 </div>
@@ -151,7 +151,7 @@ Figure&nbsp;1: The subtitles are structured like <code>'layout' + {relevant geom
 </div>
 </div>
 <ol type="1">
-<li>Edge bundling applies when we want to draw links between leaf nodes in a tree. Rather than drawing straight lines connecting the leaves, we curve the edges towards the ancestors. For example, here the leaf nodes are organized on a non-circular dendrogram. Since we haven’t applied the curve-towards-ancestors foce, we can’t even see the edges connecting the nodes.</li>
+<li>Edge bundling applies when we want to draw links between leaf nodes in a tree. Rather than drawing straight lines connecting the leaves, we curve the edges towards the ancestors. For example, here the leaf nodes are organized on a non-circular dendrogram. Since we haven’t applied the curve-towards-ancestors force, we can’t even see the edges connecting the nodes.</li>
 </ol>
 <div class="cell">
 <div class="cell-output-display">
@@ -186,6 +186,9 @@ Figure&nbsp;1: The subtitles are structured like <code>'layout' + {relevant geom
 </div>
 </div>
 <p><strong>Important decisions (for a given view)</strong></p>
+<ol type="1">
+<li>For a given encoding, there are important decisions that can influence how easily different visual comparisons can be made. We introduced vocabulary for describing these decisions and gave some examples</li>
+</ol>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-decisions" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -200,14 +203,168 @@ Figure&nbsp;2: Within a specific visual encoding, there are choices that make a 
 </div>
 </div>
 </div>
+<ol type="1">
+<li><p>For node-link diagrams, it’s important to answer,</p>
+<ul>
+<li>What *8layout algorithm** to use? This is how the nodes get placed into 2D coordinates. For example, force-directed layouts were organized according to spring forces.</li>
+<li>Which node or edge data <strong>attributes to graphically encode</strong>? Both node and edge marks support color encoding. Nodes also have size and edges have line width which can be used for continuous variables.</li>
+<li>If your network is large, can you <strong>filter or leverage structure</strong>? We gave examples of customized layouts from the reading (e.g., metanodes, ego networks).</li>
+</ul></li>
+<li><p>For adjacency matrix views, the analogous questions are,</p>
+<ul>
+<li>How should rows and columns be *<strong>sorted</strong>? Depending on the ordering, group structure can either pop out or be hidden.</li>
+<li>Which node or data <strong>attributes to graphically encode</strong>? Nodes attributes can be shown using points along the row and column margins, and edges attributes can be encoded using the fill color of the adjacency matrix tile.</li>
+<li>Is your network <strong>directed or undirected</strong>? If undirected, you should mirror the tile marks across the diagonal.</li>
+</ul></li>
+<li><p>For circle packing, treemap, and icicle views, the main question is what variable sets the area/width for the leaf nodes. For hierarchical edge bundling, we have to decide on the hierarchy that bundles the edges together.</p></li>
+</ol>
 <p><strong>Important decisions (choosing between views)</strong></p>
 <ol type="1">
-<li>For a given encoding, there are important decisions that can influence how easily different visual comparisons can be made.</li>
+<li>Beyond discussing decisions relevant to a specific view, we described the factors that might influence the choice of encoding. The table below summarizes the main considerations for deciding detween node-link or adjacency matrix views for general graphs.</li>
+</ol>
+<div id="tbl-choose-general" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-choose-general-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: General graph layouts
+</figcaption>
+<div aria-describedby="tbl-choose-general-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 31%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Node-link</th>
+<th style="text-align: left;">Adjacency matrix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Size</td>
+<td style="text-align: left;">- number of nodes<br>- number of edges</td>
+<td style="text-align: left;">ineffective when there are too many nodes/edges</td>
+<td style="text-align: left;">scales well to large networks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Topology</td>
+<td style="text-align: left;">- is A within three steps of B?<br>- follow a path from A to B</td>
+<td style="text-align: left;">effective</td>
+<td style="text-align: left;">inefefctive (“friends of friends” was difficult to trace)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Groups</td>
+<td style="text-align: left;">- find clusters, cliques, bicliques</td>
+<td style="text-align: left;">effective</td>
+<td style="text-align: left;">effective (assuming a good ordering)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Key nodes</td>
+<td style="text-align: left;">- find hubs (have many neighbors)<br>- find central nodes (lie along many shortest paths)</td>
+<td style="text-align: left;">good</td>
+<td style="text-align: left;">average (can encode with tile color)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Audience</td>
+<td style="text-align: left;">- readers new to the view</td>
+<td style="text-align: left;">intuitive</td>
+<td style="text-align: left;">less intuitive</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<ol type="1">
+<li>For tree layouts, the main factor was whether we cared about topology (in which case a node-link diagram was good) or amounts-per-leaf, in which case we should use enclosure-based (circle packing or treemap) visualizations. Icicle plots were an intermediate option between the node-link and enclosure visualizations, because we could navigate topology by tracing paths down the icicles.</li>
 </ol>
 </section>
 <section id="implementation" class="level3">
 <h3 class="anchored" data-anchor-id="implementation">Implementation</h3>
 <p><strong>Building <code>ggraph</code> plots</strong></p>
+<ol type="1">
+<li>We discussed how <code>ggraph</code> was the grammar-of-graphics analog for network and tree data. It assumes a <code>tbl_graph</code> input data structure (details below). Here are a few of the most important functions.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 14%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>View</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ggraph(G, layout)</code></td>
+<td>all</td>
+<td>Different encodings had different layouts. There are many available in the package, but our notes discussed general node-link (<code>"force"</code>, <code>"kk"</code>, <code>"fr"</code>), node-link for trees (<code>"tree"</code>), adjacency matrix(<code>"matrix"</code>), enclosure (<code>"circlepack"</code>, <code>"treemap"</code>), icicle (<code>"partition"</code>), and edge bundling (<code>"dendrogram"</code>)</td>
+</tr>
+<tr class="even">
+<td><code>geom_edge_link()</code></td>
+<td>node-link</td>
+<td>In node link diagrams, this draws the links. You can use <code>aes()</code> to set color and line widths.</td>
+</tr>
+<tr class="odd">
+<td><code>geom_edge_fan()</code></td>
+<td>node-link</td>
+<td>spreads out repeated edges between the same pair</td>
+</tr>
+<tr class="even">
+<td><code>geom_edge_tile()</code></td>
+<td>adjacency matrix</td>
+<td><code>mirror = TRUE</code>, <code>aes(fill = combined_score)</code></td>
+</tr>
+<tr class="odd">
+<td><code>geom_conn_bundle()</code></td>
+<td>edge bundling</td>
+<td><code>data = get_con(from = from, to = to)</code>, <code>alpha = 0.1</code></td>
+</tr>
+<tr class="even">
+<td><code>geom_node_point()</code></td>
+<td>node-link, matrix margins</td>
+<td><code>aes(col = log_degree, size = log_degree)</code>; <code>x = -1</code> or <code>y = 1</code> in a matrix</td>
+</tr>
+<tr class="odd">
+<td><code>geom_node_text()</code>, <code>geom_node_label()</code></td>
+<td>any</td>
+<td><code>aes(label = shortName)</code></td>
+</tr>
+<tr class="even">
+<td><code>geom_node_circle()</code></td>
+<td>circle packing</td>
+<td><code>aes(fill = depth)</code></td>
+</tr>
+<tr class="odd">
+<td><code>geom_node_tile()</code></td>
+<td>treemap, icicle</td>
+<td><code>aes(fill = depth)</code>; <code>aes(y = -y)</code> for the icicle</td>
+</tr>
+<tr class="even">
+<td><code>scale_edge_fill_distiller()</code>, <code>labs(edge_fill = ...)</code></td>
+<td>edge scales</td>
+<td>edge aesthetics take the <code>edge_</code> prefix</td>
+</tr>
+<tr class="odd">
+<td><code>scale_y_reverse()</code>, <code>coord_fixed()</code></td>
+<td>matrix, circle packing, treemap</td>
+<td>first row on top; square cells, round circles</td>
+</tr>
+<tr class="even">
+<td><code>facet_wrap(~year)</code></td>
+<td>any</td>
+<td>one panel per value of an edge attribute</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Preparing <code>tidygraph</code> data</strong></p>
 </section>
 <section id="practice" class="level3">

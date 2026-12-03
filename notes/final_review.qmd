@@ -1,7 +1,7 @@
 ---
 title: "Final Review"
 author: Kris Sankaran
-date: 2026-10-20
+date: 2026-12-08
 format:
   html:
     html-math-method: mathjax
@@ -51,7 +51,7 @@ tree. These encodings can be applied to general graph data.
 #| echo: false
 #| fig-width: 8
 #| fig-height: 5
-#| fig-cap: "The subtitles are structured like `'layout' + {relevant geom}`."
+#| fig-cap: "The subtitles here and in the next figure are structured like `'layout' + {relevant geom}`."
 theme_set(theme_void())
 toy_nodes <- tibble(
     name = c("r", "A", "B", "C", "a1", "a2", "a3", "b1", "b2", "c1"),
@@ -81,8 +81,8 @@ p_link <- ggraph(toy, "tree") +
 
 p_matrix <- ggraph(toy, "matrix") +
     geom_edge_tile(mirror = TRUE) +
-    geom_node_text(aes(x = -0.5, y = y - 0.5, label = name)) +
-    geom_node_text(aes(x = x - 0.5, y = -0.5, label = name)) +
+    geom_node_label(aes(x = -0.5, y = y - 0.5, label = name, fill = branch)) +
+    geom_node_label(aes(x = x - 0.5, y = -0.5, label = name, fill = branch)) +
     scale_y_reverse() +
     coord_fixed()
 
@@ -142,7 +142,7 @@ panel(p_circle, "Circle packing", '"circlepack" + geom_node_circle()') +
 tree. Rather than drawing straight lines connecting the leaves, we curve the
 edges towards the ancestors. For example, here the leaf nodes are organized on a
 non-circular dendrogram. Since we haven't applied the curve-towards-ancestors
-foce, we can't even see the edges connecting the nodes.
+force, we can't even see the edges connecting the nodes.
 
 ```{r}
 #| echo: false
@@ -249,25 +249,25 @@ p_bundled <- ggraph(G_flare, "dendrogram", circular = TRUE) +
 
 1. For node-link diagrams, it's important to answer,
 
-   - What layout algorithm to use? This is how the nodes get placed into 2D coordinates.
+   - What *8layout algorithm** to use? This is how the nodes get placed into 2D coordinates.
    For example, force-directed layouts were organized according to spring forces.
-   - Which node or edge data attributes will you graphically encode? Both node and
+   - Which node or edge data **attributes to graphically encode**? Both node and
    edge marks support color encoding. Nodes also have size and edges have line
    width which can be used for continuous variables.
-   - If your network is large, can you filter or use additional structure? We
-   gave examples of customized layouts from the reading (e.g., metanodes, ego
+   - If your network is large, can you **filter or leverage structure**? We gave
+   examples of customized layouts from the reading (e.g., metanodes, ego
    networks).
 
 1. For adjacency matrix views, the analogous questions are,
 
-    - How should rows and columns be organized? Depending on the ordering, group
+    - How should rows and columns be ***sorted**? Depending on the ordering, group
     structure can either pop out or be hidden.
-    - Which node or data attributes will you graphically encode? Nodes
+    - Which node or data **attributes to graphically encode**? Nodes
     attributes can be shown using points along the row and column margins, and
     edges attributes can be encoded using the fill color of the adjacency matrix
     tile.
-    - Is your network directed or undirected? If undirected, you should mirror
-    the tile marks across the diagonal.
+    - Is your network **directed or undirected**? If undirected, you should
+    mirror the tile marks across the diagonal.
 
 1. For circle packing, treemap, and icicle views, the main question is what
 variable sets the area/width for the leaf nodes. For hierarchical edge bundling,
@@ -275,12 +275,104 @@ we have to decide on the hierarchy that bundles the edges together.
 
 **Important decisions (choosing between views)**
 
+1. Beyond discussing decisions relevant to a specific view, we described the
+factors that might influence the choice of encoding. The table below summarizes
+the main considerations for deciding detween node-link or adjacency matrix views
+for general graphs.
+
+| Factor | Example | Node-link | Adjacency matrix |
+|:--|:-----|:----|:----|
+| Size | - number of nodes<br>- number of edges | ineffective when there are too many nodes/edges | scales well to large networks |
+| Topology | - is A within three steps of B?<br>- follow a path from A to B | effective | inefefctive ("friends of friends" was difficult to trace) |
+| Groups | - find clusters, cliques, bicliques | effective | effective (assuming a good ordering) |
+| Key nodes | - find hubs (have many neighbors)<br>- find central nodes (lie along many shortest paths) | good | average (can encode with tile color) |
+| Audience | - readers new to the view | intuitive | less intuitive |
+
+: General graph layouts {#tbl-choose-general}
+
+1. For tree layouts, the main factor was whether we cared about topology (in
+which case a node-link diagram was good) or amounts-per-leaf, in which case we
+should use enclosure-based (circle packing or treemap) visualizations. Icicle
+plots were an intermediate option between the node-link and enclosure
+visualizations, because we could navigate topology by tracing paths down the
+icicles.
 
 ### Implementation
 
 **Building `ggraph` plots**
 
+1. We discussed how `ggraph` was the grammar-of-graphics analog for network and
+tree data. It assumes a `tbl_graph` input data structure (details below). Here
+are a few of the most important functions.
+
+| Layer | View | Details |
+|-------|------|----------------------------|
+| `ggraph(G, layout)` | all | Different encodings had different layouts. There are many available in the package, but our notes discussed general node-link (`"force"`, `"kk"`, `"fr"`), node-link for trees (`"tree"`), adjacency matrix(`"matrix"`), enclosure (`"circlepack"`, `"treemap"`), icicle (`"partition"`), and edge bundling (`"dendrogram"`) |
+| `geom_edge_link()` | node-link | In node link diagrams, this draws the links. We used `aes()` to set color and line widths. |
+| `geom_edge_tile()` | adjacency matrix | In adjacency matrices, this encodes the edges. We used `mirror = TRUE` to make a directed graph look undirected. We used `aes()` to change the tile colors. |
+| `geom_node_point()` | node-link, adjacency matrix | We used points both node-link diagrams and to encode node attributes along the margins of adjacency matrix views. We used `aes()` to encode attributes with color and size. |
+| `geom_node_text()`, `geom_node_label()` | node-link, adjacency matrix | We coudl replace `geom_node_point()` with this when we wanted to show text where we would have otherwise just had circles. `label` works like `text` but draws a small border around the text.  |
+| `geom_node_tile()` | treemap, icicle | This draws the rectangular nodes in both treemap and icicle plots. The difference is that for icicles you have to set the `y` attribute to give the icicle depth. |
+| `geom_node_circle()` | circle packing | This draws circles in circle packing layouts. |
+| `geom_conn_bundle()` | edge bundling | This was the layer that draws the edges in an edge bundling plot. |
+
+1. Beyond these geoms and layouts, we discussed how many concepts from ggplot2
+had direct analogs in ggraph. For example, we could apply faceting and use
+patchwork for small multiples and multiform plots, respectively. We could also
+add scales and labels.
+
 **Preparing `tidygraph` data**
+
+1. A `tbl_graph` has two tables for node and edge data, respectively. We could
+build one using the `tbl_graph` command, which needs one data frame each for
+nodes and edges.
+
+1. Graphs can be mutated and joined similarly to data frames. When mutating
+graphs, we need to specify whether we are mutating nodes or edges, using either
+the `activate()` function or `%N>%`, `%E>%` pipe shorthand.
+
+```{r}
+#| echo: false
+#| results: asis
+tables_row(list(
+    "G1 |> mutate(favorite_color = ...)" = nodes_of(G1 |> mutate(favorite_color = c("red", "blue", "blue", "red"))),
+    "G1 %E>% mutate(weight = ...)" = edges_of(G1 %E>% mutate(weight = c(0.3, 0.9, 0.1, 0.5)))
+), widths = c(0.4, 0.4))
+```
+
+1. To join a graph, we consider the union of nodes and edges in the graph sot be
+joined.
+
+```{r}
+#| label: fig-join-graphs
+#| echo: false
+#| fig-width: 10
+#| fig-height: 3
+#| fig-cap: "Example join operations"
+G1 <- create_ring(4) %N>%
+    mutate(id = LETTERS[1:4])
+G2 <- create_bipartite(2, 1) |>
+    mutate(id = c("A", "C", "E"))
+G12 <- graph_join(G1, G2)
+
+# shared positions, so each node stays in place across panels
+x_pos <- c(A = 1, B = 0, C = -1, D = 0, E = 0)
+y_pos <- c(A = 0, B = 1, C = 0, D = -1, E = 0)
+
+thumbnail <- function(G, title) {
+    ggraph(G, "manual", x = x_pos[id], y = y_pos[id]) +
+        geom_edge_link() +
+        geom_node_label(aes(label = id)) +
+        labs(title = title) +
+        theme(plot.title = element_text(family = "mono", hjust = 0.5))
+}
+
+thumbnail(G1, "G1") + thumbnail(G2, "G2") + thumbnail(G12, "graph_join(G1, G2)")
+```
+
+1. We gave examples of graph-specific summaries that are built into tidygraph.
+We could assign nodes to clusters using `mutate` with `group_louvain()` and we
+could compute the neighborhood sizes using `local_size()`.
 
 ### Practice
 

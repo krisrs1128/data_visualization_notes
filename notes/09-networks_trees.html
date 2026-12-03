@@ -278,7 +278,7 @@ Figure&nbsp;4: Directories in a file system can be organized into a tree, with p
 # ℹ 248 more rows</code></pre>
 </div>
 </div></li>
-<li><p>A word of warning. While network analyses are extremely popular, they are limits to be aware of.</p>
+<li><p>A word of warning. While network analyses are extremely popular, there are limits to be aware of.</p>
 <ul>
 <li><p>It may force a reduction of the data that limits what we will notice. For example, if we’re studying how genes in a cell regulate one another’s expression, we may originally measure detailed activity levels over time or across samples. Converting these measurements to whether pairs of genes are “connected” versus “not connected” is a dramatic simplification <span class="citation" data-cites="Wang2021-rz">(<a href="#ref-Wang2021-rz" role="doc-biblioref">Wang et al. 2021</a>)</span>.</p></li>
 <li><p>It can inadvertently drive polarization. By making network “neighborhoods” seem natural, we might build systems that further reinforce difference <span class="citation" data-cites="Chun2024-dy">(<a href="#ref-Chun2024-dy" role="doc-biblioref">Chun and Barnett 2024</a>)</span>.</p></li>
@@ -299,7 +299,7 @@ Figure&nbsp;4: Directories in a file system can be organized into a tree, with p
 <ul>
 <li>Clusters in a network of political blogs might suggest an echo chamber effect.</li>
 <li>Gene clusters in a differential expression study might suggest pathways needed for the production of an important protein.</li>
-<li>Clusters in a recipe network could be used identify different culinary techniques or cuisines.</li>
+<li>Clusters in a recipe network could be used to identify different culinary techniques or cuisines.</li>
 </ul></li>
 <li><p>By “following paths,” we mean tracing the paths out from a particular node, to see which other nodes it is close to. This is where <em>connections</em> between nodes or clusters of interest become visible.</p>
 <ul>
@@ -619,7 +619,7 @@ Figure&nbsp;8: Louvain clusters in the high school friendship network.
 # ℹ 503 more rows</code></pre>
 </div>
 </div></li>
-<li><p>The high-school friendship network <code>G</code> is built into the <code>tidyverse</code> package. In practice, what we will often have to do is find (or create) two CSV files representing the edges and the nodes. We can read these in using CSV and then convert them to a <code>tbl_graph</code> object. For example, the two datasets below are a small extract from Amazon’s political book recommendation system. Given any book, all the recommended books displayed under it are considered its neighbors. The <code>ccc</code> and <code>cci</code> say whether to treat columns as character or integer. This is important for us because we don’t want to treat book IDs as numeric data.</p>
+<li><p>The high-school friendship network <code>G</code> is built into the <code>ggraph</code> package. In practice, what we will often have to do is find (or create) two CSV files representing the edges and the nodes. We can read these in using CSV and then convert them to a <code>tbl_graph</code> object. For example, the two datasets below are a small extract from Amazon’s political book recommendation system. Given any book, all the recommended books displayed under it are considered its neighbors. The <code>ccc</code> and <code>cci</code> say whether to treat columns as character or integer. This is important for us because we don’t want to treat book IDs as numeric data.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nodes <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://go.wisc.edu/563cy6"</span>, <span class="at">col_types =</span> <span class="st">"ccc"</span>)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>edges <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://go.wisc.edu/but14m"</span>, <span class="at">col_types =</span> <span class="st">"cci"</span>)</span>
@@ -703,7 +703,7 @@ Figure&nbsp;9: Edge crossings can make topological queries challenging. Figure f
 </div>
 </div>
 </div></li>
-<li><p>The options reviewed below have different strengths and weaknesses relative specific tasks (grouping, path following, key nodes). Some comparisons are simply illegible, or require much higher cognitive load, in one representation vs.&nbsp;another. Keep these tradeoffs in mind when deciding on how to visually represent network or tree data.</p></li>
+<li><p>The options reviewed below have different strengths and weaknesses relative to specific tasks (grouping, path following, key nodes). Some comparisons are simply illegible, or require much higher cognitive load, in one representation vs.&nbsp;another. Keep these tradeoffs in mind when deciding on how to visually represent network or tree data.</p></li>
 </ol>
 <section id="node-link-diagrams" class="level3">
 <h3 class="anchored" data-anchor-id="node-link-diagrams">Node-Link Diagrams</h3>
@@ -1195,9 +1195,9 @@ Figure&nbsp;31: An example of hierarchical edge bundling in R.
 <h3 class="anchored" data-anchor-id="objectives">Objectives</h3>
 <ul>
 <li>Formulate a real data analysis problem in the language of networks, Including specifying what vertex and edge sets correspond to, whether vertices or edges include attributes, and the relevant graph analysis tasks.</li>
-<li>Compare and contrast attributational and topological queries as well as the three main graph task abstrawctions.</li>
+<li>Compare and contrast attributational and topological queries as well as the three main graph task abstractions.</li>
 <li>Explain how tidygraph represents a graph structure and apply <code>mutate</code>, <code>filter</code>, and <code>join</code> operations to preprocess graph data.</li>
-<li>Interpret each layer of a ggplot graph visualization code chunk.</li>
+<li>Interpret each layer of a ggraph graph visualization code chunk.</li>
 <li>Apply scales and faceting to enrich default graph visualizations.</li>
 <li>Interpret both high (e.g., grouping) and low (e.g., neighborhood) level structures visible in node-link, adjacency, and enclosure visualizations.</li>
 <li>Describe strengths and weaknesses of node-link, adjacency, and enclosure visualization relative to specific graph analysis tasks.</li>

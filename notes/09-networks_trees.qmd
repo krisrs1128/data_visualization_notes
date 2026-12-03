@@ -123,7 +123,7 @@ software package called `flare`.
    G_flare
    ```
 
-7. A word of warning. While network analyses are extremely popular, they are
+7. A word of warning. While network analyses are extremely popular, there are
 limits to be aware of.
 
    - It may force a reduction of the data that limits what we will notice. For
@@ -165,7 +165,7 @@ the clusters.
     * Clusters in a network of political blogs might suggest an echo chamber effect.
     * Gene clusters in a differential expression study might suggest pathways
     needed for the production of an important protein.
-    * Clusters in a recipe network could be used identify different culinary
+    * Clusters in a recipe network could be used to identify different culinary
     techniques or cuisines.
 
 11. By "following paths," we mean tracing the paths out from a particular node,
@@ -329,7 +329,7 @@ general operations can be computed using map operations, like
         mutate(two_steps = local_size(order = 2))
     ```
 
-21. The high-school friendship network `G` is built into the `tidyverse`
+21. The high-school friendship network `G` is built into the `ggraph`
 package. In practice, what we will often have to do is find (or create) two CSV
 files representing the edges and the nodes. We can read these in using CSV and
 then convert them to a `tbl_graph` object. For example, the two datasets below
@@ -382,7 +382,7 @@ jumping around.
     ```
 
 24. The options reviewed below have different strengths and weaknesses relative
-specific tasks (grouping, path following, key nodes). Some comparisons are
+to specific tasks (grouping, path following, key nodes). Some comparisons are
 simply illegible, or require much higher cognitive load, in one representation
 vs. another. Keep these tradeoffs in mind when deciding on how to visually
 represent network or tree data.
@@ -839,9 +839,9 @@ are the `import` statements between source files.
 ### Objectives
 
 - Formulate a real data analysis problem in the language of networks, Including specifying what vertex and edge sets correspond to, whether vertices or edges include attributes, and the relevant graph analysis tasks.
-- Compare and contrast attributational and topological queries as well as the three main graph task abstrawctions.
+- Compare and contrast attributational and topological queries as well as the three main graph task abstractions.
 - Explain how tidygraph represents a graph structure and apply `mutate`, `filter`, and `join` operations to preprocess graph data.
-- Interpret each layer of a ggplot graph visualization code chunk.
+- Interpret each layer of a ggraph graph visualization code chunk.
 - Apply scales and faceting to enrich default graph visualizations.
 - Interpret both high (e.g., grouping) and low (e.g., neighborhood) level structures visible in node-link, adjacency, and enclosure visualizations.
 - Describe strengths and weaknesses of node-link, adjacency, and enclosure visualization relative to specific graph analysis tasks.

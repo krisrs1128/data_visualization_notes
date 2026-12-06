@@ -115,6 +115,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<section id="spatial-data" class="level2">
+<h2 class="anchored" data-anchor-id="spatial-data">Spatial Data</h2>
+</section>
 <section id="networks-and-trees" class="level2">
 <h2 class="anchored" data-anchor-id="networks-and-trees">Networks and Trees</h2>
 <section id="conceptual" class="level3">
@@ -198,13 +201,13 @@ Figure&nbsp;2: Within a specific visual encoding, there are choices that make a 
 </div></li>
 <li><p>For node-link diagrams, it’s important to answer,</p>
 <ul>
-<li>What *8layout algorithm** to use? This is how the nodes get placed into 2D coordinates. For example, force-directed layouts were organized according to spring forces.</li>
+<li>What <strong>layout algorithm</strong> to use? This is how the nodes get placed into 2D coordinates. For example, force-directed layouts were organized according to spring forces.</li>
 <li>Which node or edge data <strong>attributes to graphically encode</strong>? Both node and edge marks support color encoding. Nodes also have size and edges have line width which can be used for continuous variables.</li>
 <li>If your network is large, can you <strong>filter or leverage structure</strong>? We gave examples of customized layouts from the reading (e.g., metanodes, ego networks).</li>
 </ul></li>
 <li><p>For adjacency matrix views, the analogous questions are,</p>
 <ul>
-<li>How should rows and columns be *<strong>sorted</strong>? Depending on the ordering, group structure can either pop out or be hidden.</li>
+<li>How should rows and columns be <strong>sorted</strong>? Depending on the ordering, group structure can either pop out or be hidden.</li>
 <li>Which node or data <strong>attributes to graphically encode</strong>? Nodes attributes can be shown using points along the row and column margins, and edges attributes can be encoded using the fill color of the adjacency matrix tile.</li>
 <li>Is your network <strong>directed or undirected</strong>? If undirected, you should mirror the tile marks across the diagonal.</li>
 </ul></li>
@@ -430,9 +433,9 @@ Figure&nbsp;3: Example join operations
 <blockquote class="blockquote">
 <p>Circle all TRUE or FALSE statements below about network visualization.</p>
 <ol type="a">
-<li>TRUE or FALSE For tasks related to local topology, node-link diagrams are preferable to adjacency matrix visualizations.</li>
-<li>TRUE or FALSE For large networks, node-link diagrams are preferable to adjacency matrix visualizations.</li>
-<li>TRUE or FALSE If <code>G</code> is a <code>tbl_graph</code> defining a network, then an adjacency matrix visualization can be created using</li>
+<li>TRUE FALSE For tasks related to local topology, node-link diagrams are preferable to adjacency matrix visualizations.</li>
+<li>TRUE FALSE For large networks, node-link diagrams are preferable to adjacency matrix visualizations.</li>
+<li>TRUE FALSE If <code>G</code> is a <code>tbl_graph</code> defining a network, then an adjacency matrix visualization can be created using</li>
 </ol>
 </blockquote>
 <div class="cell">
@@ -441,12 +444,30 @@ Figure&nbsp;3: Example join operations
 </div>
 <blockquote class="blockquote">
 <ol start="4" type="a">
-<li>TRUE or FALSE The <code>treemap</code> and <code>circlepack</code> layouts in <code>ggraph</code> can be used to visually represent enclosure relationships between nodes in a graph.</li>
-<li>TRUE or FALSE The adjacency matrix visualization of a directed graph will generally be symmetric across the diagonal.</li>
+<li>TRUE FALSE The <code>treemap</code> and <code>circlepack</code> layouts in <code>ggraph</code> can be used to visually represent enclosure relationships between nodes in a graph.</li>
+<li>TRUE FALSE The adjacency matrix visualization of a directed graph will generally be symmetric across the diagonal.</li>
 </ol>
 </blockquote></li>
 </ol>
 </section>
+</section>
+<section id="uncertainty-visualization" class="level2">
+<h2 class="anchored" data-anchor-id="uncertainty-visualization">Uncertainty Visualization</h2>
+<ol type="1">
+<li><p>In these notes, we,</p>
+<ul>
+<li>Explained frequency framing and how it can be applied to binary and continuous data.</li>
+<li>Introduced visual encodings that can serve as alternatives to error bars when viewing collections of uncertain point estimates.</li>
+<li>Described how confidence bands and hypothetical outcoem plots can be used to represent uncertainty in visualizations of functions.</li>
+</ul></li>
+</ol>
+</section>
+<section id="visualizing-predictions" class="level2">
+<h2 class="anchored" data-anchor-id="visualizing-predictions">Visualizing Predictions</h2>
+<p><strong>Prior and Posterior Predictive</strong></p>
+</section>
+<section id="dimensionality-reduction" class="level2">
+<h2 class="anchored" data-anchor-id="dimensionality-reduction">Dimensionality Reduction</h2>
 </section>
 
 

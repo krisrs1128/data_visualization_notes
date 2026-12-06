@@ -749,7 +749,7 @@ maps.
 ### Objectives
 
 - Define frequency framing, error bar, and hypothetical outcome plots.
-- Accurately draw conoclusions from frequency framing, density, error bar, and CCDF plots.
+- Accurately draw conclusions from frequency framing, density, error bar, and CCDF plots.
 - Explain how frequency framing makes probabilities easier to work with and describe its application to both discrete and continuous data.
 - Given ggplot and ggdist code that implements an uncertainty visualization layer, explain how each layer works and its place in the overall visualization, including the difference between providing variables through `x` versus `x_dist` aesthetic encoding.
 - Discuss tradeoffs between alternative representations of point estimate uncertainty, including dot plots, error bar intervals, ridge densities, point intervals, half eyes, and gradient intervals.

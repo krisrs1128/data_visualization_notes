@@ -37,6 +37,8 @@ tables_row <- function(tables, widths = rep(0.95 / length(tables), length(tables
 }
 ```
 
+## Spatial Data
+
 ## Networks and Trees
 
 ### Conceptual
@@ -249,7 +251,7 @@ describing these decisions and gave some examples
 
 5. For node-link diagrams, it's important to answer,
 
-   - What *8layout algorithm** to use? This is how the nodes get placed into 2D coordinates.
+   - What **layout algorithm** to use? This is how the nodes get placed into 2D coordinates.
    For example, force-directed layouts were organized according to spring forces.
    - Which node or edge data **attributes to graphically encode**? Both node and
    edge marks support color encoding. Nodes also have size and edges have line
@@ -260,7 +262,7 @@ describing these decisions and gave some examples
 
 6. For adjacency matrix views, the analogous questions are,
 
-   - How should rows and columns be ***sorted**? Depending on the ordering, group
+   - How should rows and columns be **sorted**? Depending on the ordering, group
    structure can either pop out or be hidden.
    - Which node or data **attributes to graphically encode**? Nodes
    attributes can be shown using points along the row and column margins, and
@@ -383,14 +385,28 @@ could compute the neighborhood sizes using `local_size()`.
 
     > Circle all TRUE or FALSE statements below about network visualization.
     >
-    > a. TRUE or FALSE For tasks related to local topology, node-link diagrams are preferable to adjacency matrix visualizations.
-    > b. TRUE or FALSE For large networks, node-link diagrams are preferable to adjacency matrix visualizations.
-    > c. TRUE or FALSE If `G` is a `tbl_graph` defining a network, then an adjacency matrix visualization can be created using
+    > a. TRUE FALSE For tasks related to local topology, node-link diagrams are preferable to adjacency matrix visualizations.
+    > b. TRUE FALSE For large networks, node-link diagrams are preferable to adjacency matrix visualizations.
+    > c. TRUE FALSE If `G` is a `tbl_graph` defining a network, then an adjacency matrix visualization can be created using
 
     ```{r, eval = FALSE}
     ggraph(G) +
         geom_adjaceny()
     ```
 
-    > d. TRUE or FALSE The `treemap` and `circlepack` layouts in `ggraph` can be used to visually represent enclosure relationships between nodes in a graph.
-    > e. TRUE or FALSE The adjacency matrix visualization of a directed graph will generally be symmetric across the diagonal.
+    > d. TRUE FALSE The `treemap` and `circlepack` layouts in `ggraph` can be used to visually represent enclosure relationships between nodes in a graph.
+    > e. TRUE FALSE The adjacency matrix visualization of a directed graph will generally be symmetric across the diagonal.
+
+## Uncertainty Visualization
+
+1. In these notes, we,
+
+    - Explained frequency framing and how it can be applied to binary and continuous data.
+    - Introduced visual encodings that can serve as alternatives to error bars when viewing collections of uncertain point estimates.
+    - Described how confidence bands and hypothetical outcoem plots can be used to represent uncertainty in visualizations of functions.
+
+## Visualizing Predictions
+
+**Prior and Posterior Predictive**
+
+## Dimensionality Reduction

@@ -39,13 +39,186 @@ tables_row <- function(tables, widths = rep(0.95 / length(tables), length(tables
 
 ## Spatial Data
 
+1. The main goal of this lecture was to introduce different formats of spatial
+data and describe how they can be visualized using the tmap library.
+
+   ```{r}
+   #| label: spatial-setup
+   #| echo: false
+   library(sf)
+   library(terra)
+   library(tmap)
+   ```
+
+2. The two main types of spatial data are vector and raster data. Vector data
+can be thought of as data frames that have been supplemented with row-specific
+geometries giving the spatial properties of the object. For example, when each
+row was a clinic, the geometry was a point representing its latitude and
+longitude location. When each row was a bus route, the geometry was a line
+tracing its path. When each row was a lake, the geometry was a polygon tracing
+its boundary.
+
+3. Raster values store data on a uniform grid over the surface of the earth.
+They are natural for variables like temperature or elevation, which can be
+measured at regular intervals.
+
+   ```{r}
+   #| label: fig-vector-raster
+   #| echo: false
+   #| fig-width: 8
+   #| fig-height: 3.4
+   #| fig-cap: "Cartoon examples of vector and raster data. We've shown three of the seven types of vector geometries. In raster data the elements of the matrix are tied to geographical locations."
+   shapes <- st_sf(
+       feature = c("lake", "bus route", "clinic", "clinic", "clinic"),
+       geometry = st_sfc(
+           st_polygon(list(rbind(c(1, 1), c(3, 0.6), c(4.2, 1.8), c(3.4, 3), c(1.6, 2.7), c(1, 1)))),
+           st_linestring(rbind(c(0.4, 5.6), c(2.2, 4.4), c(3.6, 4.8), c(5.6, 3.4))),
+           st_point(c(4.6, 5.4)),
+           st_point(c(1, 4.2)),
+           st_point(c(5.2, 1.2))
+       )
+   )
+   labels <- tibble(
+       x = c(2.6, 4.9, 4.6),
+       y = c(1.9, 3.1, 5.9),
+       label = c("polygon", "line", "point")
+   )
+
+   p_vector <- ggplot(shapes) +
+       geom_sf(aes(fill = feature, col = feature), linewidth = 1, size = 3) +
+       geom_text(data = labels, aes(x, y, label = label), size = 3.5) +
+       scale_fill_manual(values = c(lake = "#a6cee3", "bus route" = NA, clinic = "#d95f02"), guide = "none") +
+       scale_color_manual(values = c(lake = "#1f78b4", "bus route" = "#bc7ab3", clinic = "#d95f02"), guide = "none") +
+       coord_sf(xlim = c(0, 6), ylim = c(0, 6), expand = FALSE) +
+       labs(title = "Vector") +
+       theme_void() +
+       theme(panel.border = element_rect(fill = NA, color = "grey50"))
+
+   grid <- expand_grid(x = 1:6, y = 1:6) |>
+       mutate(value = round(10 * (x + y) + 3 * sin(x * y)))
+   p_raster <- ggplot(grid, aes(x, y, fill = value)) +
+       geom_tile(col = "white") +
+       geom_text(aes(label = value), size = 3) +
+       scale_fill_distiller(palette = "YlGn", direction = 1, guide = "none") +
+       coord_equal(expand = FALSE) +
+       labs(title = "Raster") +
+       theme_void()
+
+   p_vector + p_raster
+   ```
+
+   | | Vector | Raster |
+   |:--|:----|:----|
+   | Similar to | A data frame with an extra geometry column | A matrix whose entries are connected to geographical locations |
+   | Examples | Clinics (points), bus routes (lines), lakes (polygons) | Elevation, temperature, satellite images |
+   | Files | `.geojson`, `.shp`, `.gpkg` | `.tif` |
+   | Read with | `read_sf()` from sf | `rast()` from terra |
+   | tmap layers | `tm_dots()`, `tm_lines()`, `tm_polygons()` | `tm_raster()`, `tm_rgb()` |
+
+   : Vector and raster data {#tbl-vector-raster}
+
+4. You can learn a lot about a spatial dataset by printing it and looking at the
+associated metadata. For example printing the vector dataset of Easter Island
+points of interest shows that there are 65 locations volcanoes/caves/moutains,
+and each is associated with a latitude and longitude coordinate (`POINT`
+geometry). Looking at the elevation dataset for the same region, we can see that
+it's 832 $\times$ 1,060 pixels across and each pixel represents a 25 $\times$
+25-meter square on the Earth.
+
+   ```{r}
+   #| label: read-easter-island
+   ei_points <- read_sf("data/easter_island/ei_points.gpkg")
+   ei_points
+   ```
+
+   ```{r}
+   #| label: read-elevation
+   ei_elev <- rast("data/easter_island/ei_elev.tif")
+   ei_elev
+   ```
+
+5. tmap is designed to mimic ggplot2, with composable layers. Datasets can be
+added using `tm_shape()`. Depending on whether it's vector or raster data, we
+can then add associated layers to the visualization. The four calls below show
+visualizations for three types of vector geometries and a raster, all from the
+original notes.
+
+   ```{r}
+   #| label: read-madison
+   #| echo: false
+   lakes <- read_sf("https://uwmadison.box.com/shared/static/duqpj0dl3miltku1676es64d5zmygy92.geojson")
+   bus_routes <- read_sf("https://uwmadison.box.com/shared/static/5neu1mpuh8esmb1q3j9celu73jy1rj2i.geojson") |>
+       filter(st_geometry_type(geometry) %in% c("LINESTRING", "MULTILINESTRING"))
+   ```
+
+   ```{r}
+   #| label: single-layers
+   #| layout-ncol: 2
+   volcanoes <- filter(ei_points, type == "volcano")
+
+   tm_shape(volcanoes) +
+       tm_dots(fill = "#d95f02", size = 0.5)
+
+   tm_shape(bus_routes) +
+       tm_lines(col = "#bc7ab3")
+
+   tm_shape(lakes) +
+       tm_polygons(fill = "#00ced1")
+
+   tm_shape(ei_elev) +
+       tm_raster()
+   ```
+
+6. We can encode data attributes through layer arguments. For example, we can
+create a choropleth of life expectancy in Asia by passing the name of the
+associated column in the `world_asia` spatial data frame to the `fill`
+argument. It's also possible to modify the size and shapes of points and the
+stroke color of lines and polygon boundaries.
+
+   ```{r}
+   #| label: constant-vs-variable
+   #| layout-ncol: 2
+   world_asia <- filter(spData::world, continent == "Asia")
+
+   tm_shape(world_asia) +
+       tm_polygons(fill = "white")
+
+   tm_shape(world_asia) +
+       tm_polygons(fill = "lifeExp")
+   ```
+
+7. We can overlay several datasets at once, including those from a mix of raster
+and vector data. All the layers from one `tm_shape()` call to the next define
+one group. We can further customize the appearance using legends and
+style-specific layers like `tm_compass()`.
+
+   ```{r}
+   #| label: multiple-layers
+   # group 1 is an elevation raster
+   tm_shape(ei_elev) +
+       tm_raster(
+           col.scale = tm_scale_continuous(values = "-rd_yl_gn"),
+           col.legend = tm_legend(title = "Elevation (m)")
+       ) +
+       # group 2 is vector volcano data
+       tm_shape(volcanoes) +
+       tm_symbols(
+           size = "elevation",
+           shape = 24,
+           size.legend = tm_legend(title = "Volcanoes (m)")
+       ) +
+       # map annotation
+       tm_scalebar() +
+       tm_compass(position = c("right", "top"))
+   ```
+
 ## Networks and Trees
 
 ### Conceptual
 
 **How to read**
 
-1. [@fig-example-tree] shows node-link and adjacency visualizations of the same
+9. [@fig-example-tree] shows node-link and adjacency visualizations of the same
 tree. These encodings can be applied to general graph data.
 
    ```{r}
@@ -107,192 +280,192 @@ tree. These encodings can be applied to general graph data.
        plot_layout(ncol = 2)
    ```
 
-2. Here is the same tree shown with alternative, tree-specific encodings.
+10. Here is the same tree shown with alternative, tree-specific encodings.
 Notice the trade-offs with our previous views. For example, the treemap view
 makes it easy to compare totals across leaf nodes (which is impossible to see
 in, say, the node-link view), but the parent-child relationships require more
 effort to recognize^[This would especially be true if we had more layers/nodes
 than we are able to assign colors to.].
 
-   ```{r}
-   #| echo: false
-   #| fig-width: 8
-   #| fig-height: 6
-   #| fig-cap: "Alternative encodings of the same tree shown in the previous view."
-   p_circle <- ggraph(toy, "circlepack", weight = size) +
-       geom_node_circle(aes(fill = branch)) +
-       geom_node_text(aes(label = name, filter = leaf)) +
-       coord_fixed()
+    ```{r}
+    #| echo: false
+    #| fig-width: 8
+    #| fig-height: 6
+    #| fig-cap: "Alternative encodings of the same tree shown in the previous view."
+    p_circle <- ggraph(toy, "circlepack", weight = size) +
+        geom_node_circle(aes(fill = branch)) +
+        geom_node_text(aes(label = name, filter = leaf)) +
+        coord_fixed()
 
-   p_treemap <- ggraph(toy, "treemap", weight = size) +
-       geom_node_tile(aes(fill = branch)) +
-       geom_node_text(aes(label = name, filter = leaf)) +
-       coord_fixed()
+    p_treemap <- ggraph(toy, "treemap", weight = size) +
+        geom_node_tile(aes(fill = branch)) +
+        geom_node_text(aes(label = name, filter = leaf)) +
+        coord_fixed()
 
-   p_icicle <- ggraph(toy, "partition", weight = size) +
-       geom_node_tile(aes(y = -y, fill = branch)) +
-       geom_node_text(aes(y = -y, label = name))
+    p_icicle <- ggraph(toy, "partition", weight = size) +
+        geom_node_tile(aes(y = -y, fill = branch)) +
+        geom_node_text(aes(y = -y, label = name))
 
-   panel(p_circle, "Circle packing", '"circlepack" + geom_node_circle()') +
-       panel(p_treemap, "Treemap", '"treemap" + geom_node_tile()') +
-       panel(p_icicle, "Icicle", '"partition" + geom_node_tile()') +
-       plot_layout(ncol = 2)
-   ```
+    panel(p_circle, "Circle packing", '"circlepack" + geom_node_circle()') +
+        panel(p_treemap, "Treemap", '"treemap" + geom_node_tile()') +
+        panel(p_icicle, "Icicle", '"partition" + geom_node_tile()') +
+        plot_layout(ncol = 2)
+    ```
 
 
-3. Edge bundling applies when we want to draw links between leaf nodes in a
+11. Edge bundling applies when we want to draw links between leaf nodes in a
 tree. Rather than drawing straight lines connecting the leaves, we curve the
 edges towards the ancestors. For example, here the leaf nodes are organized on a
 non-circular dendrogram. Since we haven't applied the curve-towards-ancestors
 force, we can't even see the edges connecting the nodes.
 
-   ```{r}
-   #| echo: false
-   #| fig-width: 4
-   #| fig-height: 2.5
-   #| out-width: 60%
-   #| fig-cap: "Edge bundling before applying tension or arranging in a circle."
-   p_bundle <- ggraph(toy, "dendrogram") +
-       geom_edge_elbow(colour = "grey75") +
-       geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name)), tension = 0) +
-       geom_node_label(aes(label = name, fill = branch))
-   panel(p_bundle, "", '"dendrogram" + geom_conn_bundle(), no tension')
-   ```
+    ```{r}
+    #| echo: false
+    #| fig-width: 4
+    #| fig-height: 2.5
+    #| out-width: 60%
+    #| fig-cap: "Edge bundling before applying tension or arranging in a circle."
+    p_bundle <- ggraph(toy, "dendrogram") +
+        geom_edge_elbow(colour = "grey75") +
+        geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name)), tension = 0) +
+        geom_node_label(aes(label = name, fill = branch))
+    panel(p_bundle, "", '"dendrogram" + geom_conn_bundle(), no tension')
+    ```
 
-   Here is the same tree after bundling the edges. We can finally see the edges.
+    Here is the same tree after bundling the edges. We can finally see the edges.
 
-   ```{r}
-   #| echo: false
-   #| fig-width: 4
-   #| fig-height: 2.5
-   #| out-width: 60%
-   #| fig-cap: "Edge bundling after applying tension but before arranging in a circle."
-   p_bundle <- ggraph(toy, "dendrogram") +
-       geom_edge_elbow(colour = "grey75") +
-       geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name))) +
-       geom_node_label(aes(label = name, fill = branch))
-   panel(p_bundle, "", '"dendrogram" + geom_conn_bundle()')
-   ```
+    ```{r}
+    #| echo: false
+    #| fig-width: 4
+    #| fig-height: 2.5
+    #| out-width: 60%
+    #| fig-cap: "Edge bundling after applying tension but before arranging in a circle."
+    p_bundle <- ggraph(toy, "dendrogram") +
+        geom_edge_elbow(colour = "grey75") +
+        geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name))) +
+        geom_node_label(aes(label = name, fill = branch))
+    panel(p_bundle, "", '"dendrogram" + geom_conn_bundle()')
+    ```
 
-   Usually we arrange these in a circle. When there are more leaves and edges
-   between leaves, this layout starts showing "highways" connecting leaf nodes with
-   similar ancestors.
+    Usually we arrange these in a circle. When there are more leaves and edges
+    between leaves, this layout starts showing "highways" connecting leaf nodes with
+    similar ancestors.
 
-   ```{r}
-   #| fig-width: 4
-   #| fig-height: 4
-   #| out-width: 60%
-   #| echo: false
-   #| fig-cap: "The same diagram as before but in a circular layout."
-   p_bundle_circle <- ggraph(toy, "dendrogram", circular = TRUE) +
-       geom_edge_elbow(colour = "grey75") +
-       geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name))) +
-       geom_node_label(aes(label = name, fill = branch))
-   panel(p_bundle_circle, "", '"dendrogram" + geom_conn_bundle(circular = TRUE)')
-   ```
+    ```{r}
+    #| fig-width: 4
+    #| fig-height: 4
+    #| out-width: 60%
+    #| echo: false
+    #| fig-cap: "The same diagram as before but in a circular layout."
+    p_bundle_circle <- ggraph(toy, "dendrogram", circular = TRUE) +
+        geom_edge_elbow(colour = "grey75") +
+        geom_conn_bundle(data = get_con(from = match(links$from, toy_nodes$name), to = match(links$to, toy_nodes$name))) +
+        geom_node_label(aes(label = name, fill = branch))
+    panel(p_bundle_circle, "", '"dendrogram" + geom_conn_bundle(circular = TRUE)')
+    ```
 
-   **Important decisions (for a given view)**
+    **Important decisions (for a given view)**
 
-4. For a given encoding, there are important decisions that can influence how
+12. For a given encoding, there are important decisions that can influence how
 easily different visual comparisons can be made. We introduced vocabulary for
 describing these decisions and gave some examples
 
-   ```{r}
-   #| label: fig-decisions
-   #| echo: false
-   #| fig-width: 10
-   #| fig-height: 6
-   #| fig-cap: "Within a specific visual encoding, there are choices that make a big difference in whether we can recognize meaningful structure. The same data are shown in both the top and bottom rows."
-   G_islands <- igraph::sample_islands(4, 40, 0.4, 15) |>
-       as_tbl_graph() |>
-       mutate(group = as.factor(rep(seq_len(4), each = 40)))
-   G_flare <- tbl_graph(flare$vertices, flare$edges)
-   from <- match(flare$imports$from, flare$vertices$name)
-   to <- match(flare$imports$to, flare$vertices$name)
+    ```{r}
+    #| label: fig-decisions
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 6
+    #| fig-cap: "Within a specific visual encoding, there are choices that make a big difference in whether we can recognize meaningful structure. The same data are shown in both the top and bottom rows."
+    G_islands <- igraph::sample_islands(4, 40, 0.4, 15) |>
+        as_tbl_graph() |>
+        mutate(group = as.factor(rep(seq_len(4), each = 40)))
+    G_flare <- tbl_graph(flare$vertices, flare$edges)
+    from <- match(flare$imports$from, flare$vertices$name)
+    to <- match(flare$imports$to, flare$vertices$name)
 
-   p_random <- ggraph(G_islands, layout = "randomly") +
-       geom_edge_link(width = 0.1, alpha = 0.3) +
-       geom_node_point(aes(col = group)) +
-       labs(title = "Random Layout")
-   p_fr <- ggraph(G_islands, layout = "fr") +
-       geom_edge_link(width = 0.1, alpha = 0.3) +
-       geom_node_point(aes(col = group)) +
-       labs(subtitle = 'layout = "fr"')
+    p_random <- ggraph(G_islands, layout = "randomly") +
+        geom_edge_link(width = 0.1, alpha = 0.3) +
+        geom_node_point(aes(col = group)) +
+        labs(title = "Random Layout")
+    p_fr <- ggraph(G_islands, layout = "fr") +
+        geom_edge_link(width = 0.1, alpha = 0.3) +
+        geom_node_point(aes(col = group)) +
+        labs(subtitle = 'layout = "fr"')
 
-   p_shuffled <- ggraph(G_islands, "matrix", sort.by = sample(igraph::vcount(G_islands))) +
-       geom_node_point(aes(col = group), x = -1) +
-       geom_node_point(aes(col = group), y = 1) +
-       geom_edge_tile(mirror = TRUE) +
-       scale_y_reverse() +
-       coord_fixed() +
-       labs(title = "Random Order")
-   p_sorted <- ggraph(G_islands, "matrix") +
-       geom_node_point(aes(col = group), x = -1) +
-       geom_node_point(aes(col = group), y = 1) +
-       geom_edge_tile(mirror = TRUE) +
-       scale_y_reverse() +
-       coord_fixed() +
-       labs(title = "Group Order")
+    p_shuffled <- ggraph(G_islands, "matrix", sort.by = sample(igraph::vcount(G_islands))) +
+        geom_node_point(aes(col = group), x = -1) +
+        geom_node_point(aes(col = group), y = 1) +
+        geom_edge_tile(mirror = TRUE) +
+        scale_y_reverse() +
+        coord_fixed() +
+        labs(title = "Random Order")
+    p_sorted <- ggraph(G_islands, "matrix") +
+        geom_node_point(aes(col = group), x = -1) +
+        geom_node_point(aes(col = group), y = 1) +
+        geom_edge_tile(mirror = TRUE) +
+        scale_y_reverse() +
+        coord_fixed() +
+        labs(title = "Group Order")
 
-   p_straight <- ggraph(G_flare, "dendrogram", circular = TRUE) +
-       geom_conn_bundle(data = get_con(from = from, to = to), alpha = 0.1, tension = 0) +
-       coord_fixed() +
-       labs(title = "No bundling")
-   p_bundled <- ggraph(G_flare, "dendrogram", circular = TRUE) +
-       geom_conn_bundle(data = get_con(from = from, to = to), alpha = 0.1) +
-       coord_fixed() +
-       labs(title = "Bundled")
+    p_straight <- ggraph(G_flare, "dendrogram", circular = TRUE) +
+        geom_conn_bundle(data = get_con(from = from, to = to), alpha = 0.1, tension = 0) +
+        coord_fixed() +
+        labs(title = "No bundling")
+    p_bundled <- ggraph(G_flare, "dendrogram", circular = TRUE) +
+        geom_conn_bundle(data = get_con(from = from, to = to), alpha = 0.1) +
+        coord_fixed() +
+        labs(title = "Bundled")
 
-   (p_random + p_shuffled + p_straight + p_fr + p_sorted + p_bundled) +
-       plot_layout(ncol = 3) &
-       scale_color_brewer(palette = "Set2") &
-       theme(plot.subtitle = element_text(family = "mono", size = 9), legend.position = "none")
-   ```
+    (p_random + p_shuffled + p_straight + p_fr + p_sorted + p_bundled) +
+        plot_layout(ncol = 3) &
+        scale_color_brewer(palette = "Set2") &
+        theme(plot.subtitle = element_text(family = "mono", size = 9), legend.position = "none")
+    ```
 
-5. For node-link diagrams, it's important to answer,
+13. For node-link diagrams, it's important to answer,
 
-   - What **layout algorithm** to use? This is how the nodes get placed into 2D coordinates.
-   For example, force-directed layouts were organized according to spring forces.
-   - Which node or edge data **attributes to graphically encode**? Both node and
-   edge marks support color encoding. Nodes also have size and edges have line
-   width which can be used for continuous variables.
-   - If your network is large, can you **filter or leverage structure**? We gave
-   examples of customized layouts from the reading (e.g., metanodes, ego
-   networks).
+    - What **layout algorithm** to use? This is how the nodes get placed into 2D coordinates.
+    For example, force-directed layouts were organized according to spring forces.
+    - Which node or edge data **attributes to graphically encode**? Both node and
+    edge marks support color encoding. Nodes also have size and edges have line
+    width which can be used for continuous variables.
+    - If your network is large, can you **filter or leverage structure**? We gave
+    examples of customized layouts from the reading (e.g., metanodes, ego
+    networks).
 
-6. For adjacency matrix views, the analogous questions are,
+14. For adjacency matrix views, the analogous questions are,
 
-   - How should rows and columns be **sorted**? Depending on the ordering, group
-   structure can either pop out or be hidden.
-   - Which node or data **attributes to graphically encode**? Nodes
-   attributes can be shown using points along the row and column margins, and
-   edges attributes can be encoded using the fill color of the adjacency matrix
-   tile.
-   - Is your network **directed or undirected**? If undirected, you should
-   mirror the tile marks across the diagonal.
+    - How should rows and columns be **sorted**? Depending on the ordering, group
+    structure can either pop out or be hidden.
+    - Which node or data **attributes to graphically encode**? Nodes
+    attributes can be shown using points along the row and column margins, and
+    edges attributes can be encoded using the fill color of the adjacency matrix
+    tile.
+    - Is your network **directed or undirected**? If undirected, you should
+    mirror the tile marks across the diagonal.
 
-7. For circle packing, treemap, and icicle views, the main question is what
+15. For circle packing, treemap, and icicle views, the main question is what
 variable sets the area/width for the leaf nodes. For hierarchical edge bundling,
 we have to decide on the hierarchy that bundles the edges together.
 
-   **Important decisions (choosing between views)**
+    **Important decisions (choosing between views)**
 
-8. Beyond discussing decisions relevant to a specific view, we described the
+16. Beyond discussing decisions relevant to a specific view, we described the
 factors that might influence the choice of encoding. The table below summarizes
 the main considerations for deciding detween node-link or adjacency matrix views
 for general graphs.
 
-   | Factor | Example | Node-link | Adjacency matrix |
-   |:--|:-----|:----|:----|
-   | Size | - number of nodes<br>- number of edges | ineffective when there are too many nodes/edges | scales well to large networks |
-   | Topology | - is A within three steps of B?<br>- follow a path from A to B | effective | inefefctive ("friends of friends" was difficult to trace) |
-   | Groups | - find clusters, cliques, bicliques | effective | effective (assuming a good ordering) |
-   | Key nodes | - find hubs (have many neighbors)<br>- find central nodes (lie along many shortest paths) | good | average (can encode with tile color) |
-   | Audience | - readers new to the view | intuitive | less intuitive |
+    | Factor | Example | Node-link | Adjacency matrix |
+    |:--|:-----|:----|:----|
+    | Size | - number of nodes<br>- number of edges | ineffective when there are too many nodes/edges | scales well to large networks |
+    | Topology | - is A within three steps of B?<br>- follow a path from A to B | effective | inefefctive ("friends of friends" was difficult to trace) |
+    | Groups | - find clusters, cliques, bicliques | effective | effective (assuming a good ordering) |
+    | Key nodes | - find hubs (have many neighbors)<br>- find central nodes (lie along many shortest paths) | good | average (can encode with tile color) |
+    | Audience | - readers new to the view | intuitive | less intuitive |
 
-   : General graph layouts {#tbl-choose-general}
+    : General graph layouts {#tbl-choose-general}
 
-9. For tree layouts, the main factor was whether we cared about topology (in
+17. For tree layouts, the main factor was whether we cared about topology (in
 which case a node-link diagram was good) or amounts-per-leaf, in which case we
 should use enclosure-based (circle packing or treemap) visualizations. Icicle
 plots were an intermediate option between the node-link and enclosure
@@ -303,7 +476,7 @@ icicles.
 
 **Building `ggraph` plots**
 
-10. We discussed how `ggraph` was the grammar-of-graphics analog for network and
+18. We discussed how `ggraph` was the grammar-of-graphics analog for network and
 tree data. It assumes a `tbl_graph` input data structure (details below). Here
 are a few of the most important functions.
 
@@ -318,18 +491,18 @@ are a few of the most important functions.
     | `geom_node_circle()` | circle packing | This draws circles in circle packing layouts. |
     | `geom_conn_bundle()` | edge bundling | This was the layer that draws the edges in an edge bundling plot. |
 
-11. Beyond these geoms and layouts, we discussed how many concepts from ggplot2
+19. Beyond these geoms and layouts, we discussed how many concepts from ggplot2
 had direct analogs in ggraph. For example, we could apply faceting and use
 patchwork for small multiples and multiform plots, respectively. We could also
 add scales and labels.
 
     **Preparing `tidygraph` data**
 
-12. A `tbl_graph` has two tables for node and edge data, respectively. We could
+20. A `tbl_graph` has two tables for node and edge data, respectively. We could
 build one using the `tbl_graph` command, which needs one data frame each for
 nodes and edges.
 
-13. Graphs can be mutated and joined similarly to data frames. When mutating
+21. Graphs can be mutated and joined similarly to data frames. When mutating
 graphs, we need to specify whether we are mutating nodes or edges, using either
 the `activate()` function or `%N>%`, `%E>%` pipe shorthand.
 
@@ -350,7 +523,7 @@ the `activate()` function or `%N>%`, `%E>%` pipe shorthand.
     ), widths = c(0.4, 0.4))
     ```
 
-14. To join a graph, we consider the union of nodes and edges in the graph sot be
+22. To join a graph, we consider the union of nodes and edges in the graph sot be
 joined.
 
     ```{r}
@@ -378,13 +551,13 @@ joined.
     thumbnail(G1, "G1") + thumbnail(G2, "G2") + thumbnail(G12, "graph_join(G1, G2)")
     ```
 
-15. We gave examples of graph-specific summaries that are built into tidygraph.
+23. We gave examples of graph-specific summaries that are built into tidygraph.
 We could assign nodes to clusters using `mutate` with `group_louvain()` and we
 could compute the neighborhood sizes using `local_size()`.
 
 ### Practice
 
-16. Here is a past exam problem on network visualization
+24. Here is a past exam problem on network visualization
 
     > Circle all TRUE or FALSE statements below about network visualization.
     >
@@ -402,13 +575,13 @@ could compute the neighborhood sizes using `local_size()`.
 
 ## Uncertainty Visualization
 
-17. In these notes, we,
+25. In these notes, we,
 
     - Explained frequency framing and how it can be applied to binary and continuous data.
     - Introduced visual encodings that can serve as alternatives to error bars when viewing collections of uncertain point estimates.
     - Described how confidence bands and hypothetical outcome plots can be used to represent uncertainty in visualizations of functions.
 
-18. The figure summarizes the types of uncertainty visualization problems we
+26. The figure summarizes the types of uncertainty visualization problems we
 might encounter in practice (along columns). The more standard approaches are
 given in the first row. These rely on communicating statistical estimates in a
 vacuum, without giving more details. The bottom row gives one representative
@@ -522,7 +695,7 @@ details, like by using frequency framing.
     )
     ```
 
-19. Frequency framing communicates probabilities in terms of frequencies of
+27. Frequency framing communicates probabilities in terms of frequencies of
 hypothetical outcomes. These are often more accurately read by nonexperts. One
 trade-off is that visualizations with fewer dots are easier to read but may not
 be as faithful to the true probabilities. For example, the figures below are all
@@ -559,7 +732,7 @@ fraction of green circles in the left figure is 0.7.
         wrap_plots(nrow = 1)
     ```
 
-20. Frequency framing is challenging when there are many point estimates that we
+28. Frequency framing is challenging when there are many point estimates that we
 need to communicate point estimates about (the dots get too small and the plots
 get too busy). We discussed many layers from the `ggdist` package that can be
 used to communicate uncertainty more compactly than frequency framing plots.
@@ -598,7 +771,7 @@ used to communicate uncertainty more compactly than frequency framing plots.
     code_panel(p_anatomy, code = "stat_halfeye(aes(xdist = dist_normal(mean, sd)), .width = c(0.66, 0.95))")
     ```
 
-21. Here is the full collection of `ggdist` layers (and one ggplot2 layer) that
+29. Here is the full collection of `ggdist` layers (and one ggplot2 layer) that
 we considered. You should understand how to read these figures.
 
     ```{r}
@@ -637,7 +810,7 @@ we considered. You should understand how to read these figures.
 
     : Trade-offs between encodings of uncertain point estimates {#tbl-point-estimates}
 
-22. ggdist layers support two types of arguments. One option is to use `xdist` to
+30. ggdist layers support two types of arguments. One option is to use `xdist` to
 pass the formula for a probability distribution that represents the uncertainty.
 For example, `xdist=dist_normal(mean, sd)` gives the formula for a normal
 distribution with mean `mean` and standard deviation `sd`. Alternatively, we can
@@ -661,7 +834,7 @@ distribution for us.
     ), widths = c(0.45, 0.3))
     ```
 
-23. We also discussed how to visualize uncertainty in fitted curves. Our notes
+31. We also discussed how to visualize uncertainty in fitted curves. Our notes
 used the bootstrap, which perturbs the original data, refits the model on the
 perturbed versions, and looks at predictions across a shared set of $x$ values.
 Each fit gives one hypothetical curve. To visualize uncertainty across these
@@ -720,7 +893,7 @@ animations.
 
 ## Dimensionality Reduction
 
-24. The purpose of this lecture was to describe why high-dimensional data need
+32. The purpose of this lecture was to describe why high-dimensional data need
 new visualization methods, explain how to read output from PCA and UMAP (and
 avoid common ways of misreading them), and know the strengths and weaknesses of
 each approach.
@@ -762,7 +935,7 @@ each approach.
     }
     ```
 
-25. High-dimensional data are data with many features for each sample (often more
+33. High-dimensional data are data with many features for each sample (often more
 features than samples). The goal of dimensionality reduction is to derive new
 features from the original data which can be used to organize the samples into a
 lower-dimensional map.
@@ -774,7 +947,7 @@ lower-dimensional map.
     include_graphics("figures/derived-features.jpeg")
     ```
 
-26. PCA is a linear dimensionality reduction method. Here it is applied to the
+34. PCA is a linear dimensionality reduction method. Here it is applied to the
 marks of 88 students across five exam topics. The dataset is small, but it
 shows how to read the three main outputs from PCA.
 
@@ -846,7 +1019,7 @@ shows how to read the three main outputs from PCA.
     ```
 
 
-27. The point is that the components and scores together can be used to
+35. The point is that the components and scores together can be used to
 understand the original 5-dimensional exam scores vector. For example, based on
 the plot, we might expect,
 
@@ -875,12 +1048,12 @@ the plot, we might expect,
         kable(digits = c(0, 0, 0, 0, 0, 0, 1, 1))
     ```
 
-28. The main choice to make when using PCA is whether we should analyze the
+36. The main choice to make when using PCA is whether we should analyze the
 features in their original units or apply a scaling transformation. The scaling
 transformation is important if the units features are measured on originally are
 not comparable to one another.
 
-29. UMAP is a nonlinear approach to dimensionality reduction. It first creates a
+37. UMAP is a nonlinear approach to dimensionality reduction. It first creates a
 graph connecting all points to their nearest neighbors in the original data
 space. It then uses a layout algorithm to organize the resulting graph in lower
 dimensions, so that tightly connected components are close to one another. This
@@ -928,7 +1101,7 @@ separates cleanly into components.
         scale_color_brewer(palette = "Set2", guide = "none")
     ```
 
-30. UMAP's main hyperparameters are the number of neighbors (`n_neighbors`) and
+38. UMAP's main hyperparameters are the number of neighbors (`n_neighbors`) and
 spring tension between nodes (`min_dist`). The number of neighbors controls how
 much emphasis the algorithm puts on preserving local vs. global structure. For
 example, the data below shows eight clusters along a 1D line in 20 dimensions.
@@ -964,7 +1137,7 @@ For small values of `n_neighbors` the ordering of the clusters is lost.
         theme(axis.text = element_blank())
     ```
 
-31. The distances between clsuters and density of points in UMAP can be
+39. The distances between clsuters and density of points in UMAP can be
 distorted. It can give the impression of clusters that are not actually present.
 For example, the exams data were one cloud in PCA, but UMAP with certain
 hyperparameters creates separate clumps.
@@ -993,7 +1166,7 @@ hyperparameters creates separate clumps.
         theme(axis.text = element_blank())
     ```
 
-32. Both PCA and UMAP could be implemented using code from `mlr3pipelines.` They
+40. Both PCA and UMAP could be implemented using code from `mlr3pipelines.` They
 both start with creating a task object, which lets us ignore ID or nonnumerical
 data from the dimensionality reduction. The `preproc` command runs the actual
 algorithm, and map coordinates are stored in a `$data` field. Here is a PCA

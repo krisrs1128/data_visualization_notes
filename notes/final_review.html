@@ -146,14 +146,196 @@ window.Quarto = {
 
 <section id="spatial-data" class="level2">
 <h2 class="anchored" data-anchor-id="spatial-data">Spatial Data</h2>
+<ol type="1">
+<li><p>The main goal of this lecture was to introduce different formats of spatial data and describe how they can be visualized using the tmap library.</p></li>
+<li><p>The two main types of spatial data are vector and raster data. Vector data can be thought of as data frames that have been supplemented with row-specific geometries giving the spatial properties of the object. For example, when each row was a clinic, the geometry was a point representing its latitude and longitude location. When each row was a bus route, the geometry was a line tracing its path. When each row was a lake, the geometry was a polygon tracing its boundary.</p></li>
+<li><p>Raster values store data on a uniform grid over the surface of the earth. They are natural for variables like temperature or elevation, which can be measured at regular intervals.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-vector-raster" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-vector-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="final_review_files/figure-html/fig-vector-raster-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vector-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Cartoon examples of vector and raster data. We’ve shown three of the seven types of vector geometries. In raster data the elements of the matrix are tied to geographical locations.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="tbl-vector-raster" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vector-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Vector and raster data
+</figcaption>
+<div aria-describedby="tbl-vector-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 38%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Vector</th>
+<th style="text-align: left;">Raster</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Similar to</td>
+<td style="text-align: left;">A data frame with an extra geometry column</td>
+<td style="text-align: left;">A matrix whose entries are connected to geographical locations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Examples</td>
+<td style="text-align: left;">Clinics (points), bus routes (lines), lakes (polygons)</td>
+<td style="text-align: left;">Elevation, temperature, satellite images</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Files</td>
+<td style="text-align: left;"><code>.geojson</code>, <code>.shp</code>, <code>.gpkg</code></td>
+<td style="text-align: left;"><code>.tif</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Read with</td>
+<td style="text-align: left;"><code>read_sf()</code> from sf</td>
+<td style="text-align: left;"><code>rast()</code> from terra</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tmap layers</td>
+<td style="text-align: left;"><code>tm_dots()</code>, <code>tm_lines()</code>, <code>tm_polygons()</code></td>
+<td style="text-align: left;"><code>tm_raster()</code>, <code>tm_rgb()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div></li>
+<li><p>You can learn a lot about a spatial dataset by printing it and looking at the associated metadata. For example printing the vector dataset of Easter Island points of interest shows that there are 65 locations volcanoes/caves/moutains, and each is associated with a latitude and longitude coordinate (<code>POINT</code> geometry). Looking at the elevation dataset for the same region, we can see that it’s 832 <span class="math inline">\(\times\)</span> 1,060 pixels across and each pixel represents a 25 <span class="math inline">\(\times\)</span> 25-meter square on the Earth.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ei_points <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="st">"data/easter_island/ei_points.gpkg"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ei_points</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Simple feature collection with 65 features and 4 fields
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: 654386.2 ymin: 6991802 xmax: 674296.4 ymax: 7006172
+Projected CRS: WGS 84 / UTM zone 12S
+# A tibble: 65 × 5
+   name              type    elevation    sv               geom
+   &lt;chr&gt;             &lt;chr&gt;       &lt;dbl&gt; &lt;int&gt;        &lt;POINT [m]&gt;
+ 1 Eo                volcano        NA     2   (669750 6998584)
+ 2 Tere Vaka         volcano       506     1 (660580.1 7003005)
+ 3 Pu'a Katiki       volcano       370     2 (672981.6 7000699)
+ 4 Rano Kau          volcano       320     1 (655785.4 6991802)
+ 5 Perehe            volcano       216     5 (673470.4 7001878)
+ 6 Tea Tea           volcano       280     2 (673371.4 7001681)
+ 7 Te Hoŋa (O Koro)  volcano       326     5 (663647.8 7001194)
+ 8 O Tu'u            volcano       284     9 (660587.5 6997813)
+ 9 Te Kauhaŋa o Varu volcano       240     7 (660639.3 6998830)
+10 Hau Epa           volcano        70     8 (666464.4 7004348)
+# ℹ 55 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>ei_elev <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/easter_island/ei_elev.tif"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ei_elev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>class       : SpatRaster
+size        : 832, 1060, 1  (nrow, ncol, nlyr)
+resolution  : 25, 25  (x, y)
+extent      : 651408.9, 677908.9, 6988121, 7008921  (xmin, xmax, ymin, ymax)
+coord. ref. : WGS 84 / UTM zone 12S (EPSG:32712)
+source      : ei_elev.tif
+name        :    ei_elev
+min value   :          0
+max value   : 506.816058</code></pre>
+</div>
+</div></li>
+<li><p>tmap is designed to mimic ggplot2, with composable layers. Datasets can be added using <code>tm_shape()</code>. Depending on whether it’s vector or raster data, we can then add associated layers to the visualization. The four calls below show visualizations for three types of vector geometries and a raster, all from the original notes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>volcanoes <span class="ot">&lt;-</span> <span class="fu">filter</span>(ei_points, type <span class="sc">==</span> <span class="st">"volcano"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(volcanoes) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_dots</span>(<span class="at">fill =</span> <span class="st">"#d95f02"</span>, <span class="at">size =</span> <span class="fl">0.5</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(bus_routes) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_lines</span>(<span class="at">col =</span> <span class="st">"#bc7ab3"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(lakes) <span class="sc">+</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">"#00ced1"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(ei_elev) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_raster</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/single-layers-1.png" class="img-fluid" width="672"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/single-layers-2.png" class="img-fluid" width="672"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/single-layers-3.png" class="img-fluid" width="672"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/single-layers-4.png" class="img-fluid" width="672"></p>
+</div>
+</div>
+</div></li>
+<li><p>We can encode data attributes through layer arguments. For example, we can create a choropleth of life expectancy in Asia by passing the name of the associated column in the <code>world_asia</code> spatial data frame to the <code>fill</code> argument. It’s also possible to modify the size and shapes of points and the stroke color of lines and polygon boundaries.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>world_asia <span class="ot">&lt;-</span> <span class="fu">filter</span>(spData<span class="sc">::</span>world, continent <span class="sc">==</span> <span class="st">"Asia"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(world_asia) <span class="sc">+</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">"white"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(world_asia) <span class="sc">+</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">"lifeExp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/constant-vs-variable-1.png" class="img-fluid" width="672"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="final_review_files/figure-html/constant-vs-variable-2.png" class="img-fluid" width="672"></p>
+</div>
+</div>
+</div></li>
+<li><p>We can overlay several datasets at once, including those from a mix of raster and vector data. All the layers from one <code>tm_shape()</code> call to the next define one group. We can further customize the appearance using legends and style-specific layers like <code>tm_compass()</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># group 1 is an elevation raster</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(ei_elev) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_raster</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.scale =</span> <span class="fu">tm_scale_continuous</span>(<span class="at">values =</span> <span class="st">"-rd_yl_gn"</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Elevation (m)"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># group 2 is vector volcano data</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_shape</span>(volcanoes) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_symbols</span>(</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">size =</span> <span class="st">"elevation"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">shape =</span> <span class="dv">24</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">size.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Volcanoes (m)"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># map annotation</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>() <span class="sc">+</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"top"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="final_review_files/figure-html/multiple-layers-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div></li>
+</ol>
 </section>
 <section id="networks-and-trees" class="level2">
 <h2 class="anchored" data-anchor-id="networks-and-trees">Networks and Trees</h2>
 <section id="conceptual" class="level3">
 <h3 class="anchored" data-anchor-id="conceptual">Conceptual</h3>
 <p><strong>How to read</strong></p>
-<ol type="1">
-<li><p><a href="#fig-example-tree" class="quarto-xref">Figure&nbsp;1</a> shows node-link and adjacency visualizations of the same tree. These encodings can be applied to general graph data.</p>
+<ol start="9" type="1">
+<li><p><a href="#fig-example-tree" class="quarto-xref">Figure&nbsp;2</a> shows node-link and adjacency visualizations of the same tree. These encodings can be applied to general graph data.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-example-tree" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -162,7 +344,7 @@ window.Quarto = {
 <img src="final_review_files/figure-html/fig-example-tree-1.png" class="img-fluid figure-img" width="768">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-example-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: The subtitles here and in the next figure are structured like <code>'layout' + {relevant geom}</code>.
+Figure&nbsp;2: The subtitles here and in the next figure are structured like <code>'layout' + {relevant geom}</code>.
 </figcaption>
 </figure>
 </div>
@@ -222,7 +404,7 @@ Figure&nbsp;1: The subtitles here and in the next figure are structured like <co
 <img src="final_review_files/figure-html/fig-decisions-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-decisions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Within a specific visual encoding, there are choices that make a big difference in whether we can recognize meaningful structure. The same data are shown in both the top and bottom rows.
+Figure&nbsp;3: Within a specific visual encoding, there are choices that make a big difference in whether we can recognize meaningful structure. The same data are shown in both the top and bottom rows.
 </figcaption>
 </figure>
 </div>
@@ -246,7 +428,7 @@ Figure&nbsp;2: Within a specific visual encoding, there are choices that make a 
 <div id="tbl-choose-general" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-choose-general-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: General graph layouts
+Table&nbsp;2: General graph layouts
 </figcaption>
 <div aria-describedby="tbl-choose-general-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -306,7 +488,7 @@ Table&nbsp;1: General graph layouts
 <section id="implementation" class="level3">
 <h3 class="anchored" data-anchor-id="implementation">Implementation</h3>
 <p><strong>Building <code>ggraph</code> plots</strong></p>
-<ol start="10" type="1">
+<ol start="18" type="1">
 <li><p>We discussed how <code>ggraph</code> was the grammar-of-graphics analog for network and tree data. It assumes a <code>tbl_graph</code> input data structure (details below). Here are a few of the most important functions.</p>
 <table class="caption-top table">
 <colgroup>
@@ -446,7 +628,7 @@ Table&nbsp;1: General graph layouts
 <img src="final_review_files/figure-html/fig-join-graphs-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-join-graphs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Example join operations
+Figure&nbsp;4: Example join operations
 </figcaption>
 </figure>
 </div>
@@ -457,7 +639,7 @@ Figure&nbsp;3: Example join operations
 </section>
 <section id="practice" class="level3">
 <h3 class="anchored" data-anchor-id="practice">Practice</h3>
-<ol start="16" type="1">
+<ol start="24" type="1">
 <li><p>Here is a past exam problem on network visualization</p>
 <blockquote class="blockquote">
 <p>Circle all TRUE or FALSE statements below about network visualization.</p>
@@ -468,8 +650,8 @@ Figure&nbsp;3: Example join operations
 </ol>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggraph</span>(G) <span class="sc">+</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_adjaceny</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggraph</span>(G) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_adjaceny</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <blockquote class="blockquote">
 <ol start="4" type="a">
@@ -482,7 +664,7 @@ Figure&nbsp;3: Example join operations
 </section>
 <section id="uncertainty-visualization" class="level2">
 <h2 class="anchored" data-anchor-id="uncertainty-visualization">Uncertainty Visualization</h2>
-<ol start="17" type="1">
+<ol start="25" type="1">
 <li><p>In these notes, we,</p>
 <ul>
 <li>Explained frequency framing and how it can be applied to binary and continuous data.</li>
@@ -498,7 +680,7 @@ Figure&nbsp;3: Example join operations
 <img src="final_review_files/figure-html/fig-uncertainty-overview-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uncertainty-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Examples of uncertainty visualization problem types (columns) and approaches with varying level of detail (rows).
+Figure&nbsp;5: Examples of uncertainty visualization problem types (columns) and approaches with varying level of detail (rows).
 </figcaption>
 </figure>
 </div>
@@ -513,7 +695,7 @@ Figure&nbsp;4: Examples of uncertainty visualization problem types (columns) and
 <img src="final_review_files/figure-html/fig-dot-counts-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dot-counts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: When we add more dots to the frequency framing visualization, the approximation becomes more accurate but harder to read.
+Figure&nbsp;6: When we add more dots to the frequency framing visualization, the approximation becomes more accurate but harder to read.
 </figcaption>
 </figure>
 </div>
@@ -528,7 +710,7 @@ Figure&nbsp;5: When we add more dots to the frequency framing visualization, the
 <img src="final_review_files/figure-html/fig-halfeye-anatomy-1.png" class="img-fluid figure-img" style="width:75.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-halfeye-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: An example half-eye visualization made with ggdist, which shows uncertainty more compactly than frequency framing.
+Figure&nbsp;7: An example half-eye visualization made with ggdist, which shows uncertainty more compactly than frequency framing.
 </figcaption>
 </figure>
 </div>
@@ -543,7 +725,7 @@ Figure&nbsp;6: An example half-eye visualization made with ggdist, which shows u
 <img src="final_review_files/figure-html/fig-estimate-gallery-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-estimate-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Alternative encodings of the same point estimate uncertainty.
+Figure&nbsp;8: Alternative encodings of the same point estimate uncertainty.
 </figcaption>
 </figure>
 </div>
@@ -552,7 +734,7 @@ Figure&nbsp;7: Alternative encodings of the same point estimate uncertainty.
 <div id="tbl-point-estimates" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-point-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: Trade-offs between encodings of uncertain point estimates
+Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 </figcaption>
 <div aria-describedby="tbl-point-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -726,7 +908,7 @@ Table&nbsp;2: Trade-offs between encodings of uncertain point estimates
 </section>
 <section id="dimensionality-reduction" class="level2">
 <h2 class="anchored" data-anchor-id="dimensionality-reduction">Dimensionality Reduction</h2>
-<ol start="24" type="1">
+<ol start="32" type="1">
 <li><p>The purpose of this lecture was to describe why high-dimensional data need new visualization methods, explain how to read output from PCA and UMAP (and avoid common ways of misreading them), and know the strengths and weaknesses of each approach.</p></li>
 <li><p>High-dimensional data are data with many features for each sample (often more features than samples). The goal of dimensionality reduction is to derive new features from the original data which can be used to organize the samples into a lower-dimensional map.</p>
 <div class="cell">
@@ -751,7 +933,7 @@ Table&nbsp;2: Trade-offs between encodings of uncertain point estimates
 <img src="final_review_files/figure-html/fig-pca-variance-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: The proportion of variance explained by each principal component in the exams data.
+Figure&nbsp;9: The proportion of variance explained by each principal component in the exams data.
 </figcaption>
 </figure>
 </div>
@@ -768,7 +950,7 @@ Figure&nbsp;8: The proportion of variance explained by each principal component 
 <img src="final_review_files/figure-html/fig-pca-components-1.png" class="img-fluid figure-img" width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-components-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: Components for the exams data PCA.
+Figure&nbsp;10: Components for the exams data PCA.
 </figcaption>
 </figure>
 </div>
@@ -785,7 +967,7 @@ Figure&nbsp;9: Components for the exams data PCA.
 <img src="final_review_files/figure-html/fig-pca-scores-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-scores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10: Student-level scores in the exam data principal components analysis. We’ve labeled the official ranks for a few of the students.
+Figure&nbsp;11: Student-level scores in the exam data principal components analysis. We’ve labeled the official ranks for a few of the students.
 </figcaption>
 </figure>
 </div>
@@ -888,7 +1070,7 @@ Figure&nbsp;10: Student-level scores in the exam data principal components analy
 <img src="final_review_files/figure-html/fig-umap-moons-1.png" class="img-fluid figure-img" width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-umap-moons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11: UMAP builds a nearest neighbor graph (left) and then lays it out in fewer dimensions (right).
+Figure&nbsp;12: UMAP builds a nearest neighbor graph (left) and then lays it out in fewer dimensions (right).
 </figcaption>
 </figure>
 </div>
@@ -903,7 +1085,7 @@ Figure&nbsp;11: UMAP builds a nearest neighbor graph (left) and then lays it out
 <img src="final_review_files/figure-html/fig-umap-hyperparameters-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-umap-hyperparameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;12: UMAP on the same 8 cluster data, made using different choices of the <code>n_neighbors</code> and <code>min_dist</code> hyperparameters. In the top row we fixed <code>min_dist = 0.1</code> and in the bottom row we fixed <code>n_neighbors = 50</code>.
+Figure&nbsp;13: UMAP on the same 8 cluster data, made using different choices of the <code>n_neighbors</code> and <code>min_dist</code> hyperparameters. In the top row we fixed <code>min_dist = 0.1</code> and in the bottom row we fixed <code>n_neighbors = 50</code>.
 </figcaption>
 </figure>
 </div>
@@ -918,7 +1100,7 @@ Figure&nbsp;12: UMAP on the same 8 cluster data, made using different choices of
 <img src="final_review_files/figure-html/fig-umap-artifacts-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-umap-artifacts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;13: PCA and UMAP of the exams data. Color is the students overall performance.
+Figure&nbsp;14: PCA and UMAP of the exams data. Color is the students overall performance.
 </figcaption>
 </figure>
 </div>
@@ -926,17 +1108,17 @@ Figure&nbsp;13: PCA and UMAP of the exams data. Color is the students overall pe
 </div></li>
 <li><p>Both PCA and UMAP could be implemented using code from <code>mlr3pipelines.</code> They both start with creating a task object, which lets us ignore ID or nonnumerical data from the dimensionality reduction. The <code>preproc</code> command runs the actual algorithm, and map coordinates are stored in a <code>$data</code> field. Here is a PCA implementation.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mlr3)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mlr3pipelines)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Define a shared task object</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>marks_task <span class="ot">&lt;-</span> <span class="fu">as_task_unsupervised</span>(marks)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>marks_task<span class="sc">$</span><span class="fu">set_col_roles</span>(<span class="st">"student"</span>, <span class="at">remove_from =</span> <span class="st">"feature"</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># PCA example</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pca_op <span class="ot">&lt;-</span> <span class="fu">po</span>(<span class="st">"pca"</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>pca_out <span class="ot">&lt;-</span> <span class="fu">preproc</span>(marks_task, pca_op)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>pca_out<span class="sc">$</span><span class="fu">data</span>(<span class="at">cols =</span> <span class="fu">c</span>(<span class="st">"student"</span>, <span class="st">"PC1"</span>, <span class="st">"PC2"</span>)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># scores</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mlr3)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mlr3pipelines)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Define a shared task object</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>marks_task <span class="ot">&lt;-</span> <span class="fu">as_task_unsupervised</span>(marks)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>marks_task<span class="sc">$</span><span class="fu">set_col_roles</span>(<span class="st">"student"</span>, <span class="at">remove_from =</span> <span class="st">"feature"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># PCA example</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>pca_op <span class="ot">&lt;-</span> <span class="fu">po</span>(<span class="st">"pca"</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>pca_out <span class="ot">&lt;-</span> <span class="fu">preproc</span>(marks_task, pca_op)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>pca_out<span class="sc">$</span><span class="fu">data</span>(<span class="at">cols =</span> <span class="fu">c</span>(<span class="st">"student"</span>, <span class="st">"PC1"</span>, <span class="st">"PC2"</span>)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>) <span class="co"># scores</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   student       PC1        PC2
      &lt;int&gt;     &lt;num&gt;      &lt;num&gt;
@@ -944,7 +1126,7 @@ Figure&nbsp;13: PCA and UMAP of the exams data. Color is the students overall pe
 2:       2 -4.541989  0.2133118
 3:       3 -4.102690 -0.2755753</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pca_op<span class="sc">$</span>state<span class="sc">$</span>rotation[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="co"># components</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pca_op<span class="sc">$</span>state<span class="sc">$</span>rotation[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="co"># components</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                  PC1        PC2
 algebra    -0.5032816  0.1290675
@@ -953,23 +1135,23 @@ mechanics  -0.3996045 -0.6454583
 statistics -0.4382444  0.4704545
 vectors    -0.4314191 -0.4415053</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pca_op<span class="sc">$</span>state<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(pca_op<span class="sc">$</span>state<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>) <span class="co"># proportion of variance explained</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pca_op<span class="sc">$</span>state<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(pca_op<span class="sc">$</span>state<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>) <span class="co"># proportion of variance explained</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.63619603 0.14791437 0.08899303 0.07757848 0.04931810</code></pre>
 </div>
 </div>
 <p>Here is the comparable UMAP implementation.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># UMAP example</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>umap_op <span class="ot">&lt;-</span> <span class="fu">po</span>(<span class="st">"umap"</span>, <span class="at">scale =</span> <span class="cn">TRUE</span>, <span class="at">n_neighbors =</span> <span class="dv">15</span>, <span class="at">min_dist =</span> <span class="fl">0.1</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>umap_out <span class="ot">&lt;-</span> <span class="fu">preproc</span>(marks_task, umap_op)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>umap_out<span class="sc">$</span><span class="fu">data</span>(<span class="at">cols =</span> <span class="fu">c</span>(<span class="st">"student"</span>, <span class="st">"V1"</span>, <span class="st">"V2"</span>)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># UMAP example</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>umap_op <span class="ot">&lt;-</span> <span class="fu">po</span>(<span class="st">"umap"</span>, <span class="at">scale =</span> <span class="cn">TRUE</span>, <span class="at">n_neighbors =</span> <span class="dv">15</span>, <span class="at">min_dist =</span> <span class="fl">0.1</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>umap_out <span class="ot">&lt;-</span> <span class="fu">preproc</span>(marks_task, umap_op)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>umap_out<span class="sc">$</span><span class="fu">data</span>(<span class="at">cols =</span> <span class="fu">c</span>(<span class="st">"student"</span>, <span class="st">"V1"</span>, <span class="st">"V2"</span>)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>   student       V1        V2
-     &lt;int&gt;    &lt;num&gt;     &lt;num&gt;
-1:       1 3.073527 -1.942774
-2:       2 3.111655 -1.996410
-3:       3 3.172981 -2.058933</code></pre>
+<pre><code>   student        V1       V2
+     &lt;int&gt;     &lt;num&gt;    &lt;num&gt;
+1:       1 -2.414881 2.982886
+2:       2 -2.362927 2.988868
+3:       3 -2.497183 3.057041</code></pre>
 </div>
 </div></li>
 </ol>

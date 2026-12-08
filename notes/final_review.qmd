@@ -534,7 +534,7 @@ fraction of green circles in the left figure is 0.7.
     #| echo: false
     #| fig-width: 10
     #| fig-height: 2
-    #| fig-cap: "The election forecast from the notes, shown with more and more dots. The fraction of teal dots approximates the probability that party A wins."
+    #| fig-cap: "When we add more dots to the frequency framing visualization, the approximation becomes more accurate but harder to read."
     dot_panel <- function(n) {
         p <- ggplot(forecast) +
             stat_dots(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0)), quantiles = n, layout = "weave", col = NA) +
@@ -960,7 +960,7 @@ For small values of `n_neighbors` the ordering of the clusters is lost.
         map(c(0.01, 0.25, 0.5, 0.99), \(d) umap_panel(50, d, paste("min_dist =", d)))
     ) |>
         wrap_plots(nrow = 2, guides = "collect") &
-        scale_color_viridis_c(breaks = 1:8, name = "Position along the line") &
+        scale_color_viridis_c(breaks = 1:8, name = "Position on the line") &
         theme(axis.text = element_blank())
     ```
 
@@ -989,7 +989,7 @@ hyperparameters creates separate clumps.
         map(c(3, 5, 50), \(k) map_panel(umap(marks_matrix, n_neighbors = k, seed = 1), paste("UMAP, n_neighbors =", k)))
     ) |>
         wrap_plots(nrow = 1, guides = "collect") &
-        scale_color_viridis_c(name = "Total mark") &
+        scale_color_viridis_c(name = "overall grade") &
         theme(axis.text = element_blank())
     ```
 

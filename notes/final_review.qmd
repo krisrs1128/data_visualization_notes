@@ -119,8 +119,8 @@ measured at regular intervals.
 
 4. You can learn a lot about a spatial dataset by printing it and looking at the
 associated metadata. For example printing the vector dataset of Easter Island
-points of interest shows that there are 65 locations volcanoes/caves/moutains,
-and each is associated with a latitude and longitude coordinate (`POINT`
+points of interest (volcanoes, caves, and mountains) shows that there are 65
+present and each is associated with a latitude and longitude coordinate (`POINT`
 geometry). Looking at the elevation dataset for the same region, we can see that
 it's 832 $\times$ 1,060 pixels across and each pixel represents a 25 $\times$
 25-meter square on the Earth.
@@ -733,9 +733,9 @@ fraction of green circles in the left figure is 0.7.
     ```
 
 28. Frequency framing is challenging when there are many point estimates that we
-need to communicate point estimates about (the dots get too small and the plots
-get too busy). We discussed many layers from the `ggdist` package that can be
-used to communicate uncertainty more compactly than frequency framing plots.
+need to communicate uncertainty about (the dots get too small and the plots get
+too busy). We discussed many layers from the ggdist package that can be used
+to communicate uncertainty more compactly than frequency framing plots.
 
     ```{r}
     #| label: fig-halfeye-anatomy
@@ -772,7 +772,8 @@ used to communicate uncertainty more compactly than frequency framing plots.
     ```
 
 29. Here is the full collection of `ggdist` layers (and one ggplot2 layer) that
-we considered. You should understand how to read these figures.
+we considered. You should know how to read these figures and be able to discuss
+their relative trade-offs (see below).
 
     ```{r}
     #| label: fig-estimate-gallery
@@ -802,10 +803,10 @@ we considered. You should understand how to read these figures.
     |:--|:----|:----|
     | Error bar | Very compact, and easy to integrate into other plot types | Depends on the interval's significance level |
     | Graded interval | Shows multiple levels (default 66 and 95%) at once | Doesn't show the shape of the distribution |
-    | Interval and gradient interval | Compactly shows continuous density difference | Diffcult to compare exact probabilities |
+    | Interval and gradient interval | Compactly shows finer differences in density| Diffcult to compare exact probabilities |
     | Half-eye | Shows the full distribution along with graded summaries | Needs more space per estimate |
     | Dots + interval | Gives frequency framing | Illegible when there are many estimates |
-    | Ridgeline | Compactly shows many groups at once | No frequency framing |
+    | Ridgeline | Shows distributions for many groups at once | No frequency framing, takes up space |
     | CCDF | Supports accurate probability comparisons | Needs training to read |
 
     : Trade-offs between encodings of uncertain point estimates {#tbl-point-estimates}
@@ -838,9 +839,8 @@ distribution for us.
 used the bootstrap, which perturbs the original data, refits the model on the
 perturbed versions, and looks at predictions across a shared set of $x$ values.
 Each fit gives one hypothetical curve. To visualize uncertainty across these
-hypothetical curves, we used pointwise confidence bands, pointwise confidence
-bands with hypothetical curves overlaid, and hypothetical outcome plot
-animations.
+hypothetical curves, we overlaid the hypothetical outcomes, created pointwise
+confidence bands, and created hypothetical outcome plot (HOP) animations.
 
     ```{r}
     #| echo: false
@@ -894,9 +894,9 @@ animations.
 ## Dimensionality Reduction
 
 32. The purpose of this lecture was to describe why high-dimensional data need
-new visualization methods, explain how to read output from PCA and UMAP (and
-avoid common ways of misreading them), and know the strengths and weaknesses of
-each approach.
+new visualization methods, explain how to read output from PCA and UMAP (while
+avoiding common ways of misreading them), and know the strengths and weaknesses
+of each approach.
 
     ```{r}
     #| label: dimred-setup
@@ -948,15 +948,15 @@ lower-dimensional map.
     ```
 
 34. PCA is a linear dimensionality reduction method. Here it is applied to the
-marks of 88 students across five exam topics. The dataset is small, but it
-shows how to read the three main outputs from PCA.
+grades of 88 students across five exams. The dataset is small, but it shows how
+to read the three main outputs from PCA.
 
-    - The **proportion of variance explained** describes how much of the original
-    data's variation is captured by each PCA component. For example, if the data
-    fell onto a flat (2D) disk in 3D space can be completely explained using only
-    two dimensions, so the variance explained would be completely concentrated in
-    the first two PC dimensions. In the exam data, it's in fact mostly explained
-    by one dimension.
+    - The **proportion of variance explained** describes how much of the
+    original data's variation is captured by each PCA component. For example,
+    data falling onto a flat (2D) disk in 3D space can be completely explained
+    using only two dimensions, so the variance explained would be completely
+    concentrated in the first two PC dimensions. In this dataset, it's in fact
+    mostly explained by one dimension.
 
     ```{r}
     #| label: fig-pca-variance
@@ -1137,7 +1137,7 @@ For small values of `n_neighbors` the ordering of the clusters is lost.
         theme(axis.text = element_blank())
     ```
 
-39. The distances between clsuters and density of points in UMAP can be
+39. The distances between clusters and the density of points in UMAP can be
 distorted. It can give the impression of clusters that are not actually present.
 For example, the exams data were one cloud in PCA, but UMAP with certain
 hyperparameters creates separate clumps.
@@ -1147,7 +1147,7 @@ hyperparameters creates separate clumps.
     #| echo: false
     #| fig-width: 10
     #| fig-height: 3.2
-    #| fig-cap: "PCA and UMAP of the exams data. Color is the students overall performance."
+    #| fig-cap: "PCA and UMAP of the exams data. Color is the student's overall performance."
     marks_matrix <- scale(as.matrix(select(marks, -student)))
     total <- rowSums(select(marks, -student))
 
@@ -1189,7 +1189,9 @@ implementation.
     pca_op$state$sdev^2 / sum(pca_op$state$sdev^2) # proportion of variance explained
     ```
 
-    Here is the comparable UMAP implementation.
+    Here is the comparable UMAP implementation. It only returns the analog of
+    PCA's scores (there is no sense of variance explained or underlying
+    components).
 
     ```{r}
     #| label: umap example

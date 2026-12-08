@@ -701,7 +701,7 @@ Figure&nbsp;6: When we add more dots to the frequency framing visualization, the
 </div>
 </div>
 </div></li>
-<li><p>Frequency framing is challenging when there are many point estimates that we need to communicate point estimates about (the dots get too small and the plots get too busy). We discussed many layers from the <code>ggdist</code> package that can be used to communicate uncertainty more compactly than frequency framing plots.</p>
+<li><p>Frequency framing is challenging when there are many point estimates that we need to communicate uncertainty about (the dots get too small and the plots get too busy). We discussed many layers from the ggdist package that can be used to communicate uncertainty more compactly than frequency framing plots.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-halfeye-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -716,7 +716,7 @@ Figure&nbsp;7: An example half-eye visualization made with ggdist, which shows u
 </div>
 </div>
 </div></li>
-<li><p>Here is the full collection of <code>ggdist</code> layers (and one ggplot2 layer) that we considered. You should understand how to read these figures.</p>
+<li><p>Here is the full collection of <code>ggdist</code> layers (and one ggplot2 layer) that we considered. You should know how to read these figures and be able to discuss their relative trade-offs (see below).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-estimate-gallery" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -763,7 +763,7 @@ Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Interval and gradient interval</td>
-<td style="text-align: left;">Compactly shows continuous density difference</td>
+<td style="text-align: left;">Compactly shows finer differences in density</td>
 <td style="text-align: left;">Diffcult to compare exact probabilities</td>
 </tr>
 <tr class="even">
@@ -778,8 +778,8 @@ Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ridgeline</td>
-<td style="text-align: left;">Compactly shows many groups at once</td>
-<td style="text-align: left;">No frequency framing</td>
+<td style="text-align: left;">Shows distributions for many groups at once</td>
+<td style="text-align: left;">No frequency framing, takes up space</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CCDF</td>
@@ -878,7 +878,7 @@ Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 
 </div>
 </div></li>
-<li><p>We also discussed how to visualize uncertainty in fitted curves. Our notes used the bootstrap, which perturbs the original data, refits the model on the perturbed versions, and looks at predictions across a shared set of <span class="math inline">\(x\)</span> values. Each fit gives one hypothetical curve. To visualize uncertainty across these hypothetical curves, we used pointwise confidence bands, pointwise confidence bands with hypothetical curves overlaid, and hypothetical outcome plot animations.</p>
+<li><p>We also discussed how to visualize uncertainty in fitted curves. Our notes used the bootstrap, which perturbs the original data, refits the model on the perturbed versions, and looks at predictions across a shared set of <span class="math inline">\(x\)</span> values. Each fit gives one hypothetical curve. To visualize uncertainty across these hypothetical curves, we overlaid the hypothetical outcomes, created pointwise confidence bands, and created hypothetical outcome plot (HOP) animations.</p>
 <style>
 .itree .n { display: flex; align-items: center; }
 .itree .lab { padding: 4px 10px; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; font-size: 0.9em; text-align: center; }
@@ -909,7 +909,7 @@ Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 <section id="dimensionality-reduction" class="level2">
 <h2 class="anchored" data-anchor-id="dimensionality-reduction">Dimensionality Reduction</h2>
 <ol start="32" type="1">
-<li><p>The purpose of this lecture was to describe why high-dimensional data need new visualization methods, explain how to read output from PCA and UMAP (and avoid common ways of misreading them), and know the strengths and weaknesses of each approach.</p></li>
+<li><p>The purpose of this lecture was to describe why high-dimensional data need new visualization methods, explain how to read output from PCA and UMAP (while avoiding common ways of misreading them), and know the strengths and weaknesses of each approach.</p></li>
 <li><p>High-dimensional data are data with many features for each sample (often more features than samples). The goal of dimensionality reduction is to derive new features from the original data which can be used to organize the samples into a lower-dimensional map.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -921,9 +921,9 @@ Table&nbsp;3: Trade-offs between encodings of uncertain point estimates
 </div>
 </div>
 </div></li>
-<li><p>PCA is a linear dimensionality reduction method. Here it is applied to the marks of 88 students across five exam topics. The dataset is small, but it shows how to read the three main outputs from PCA.</p>
+<li><p>PCA is a linear dimensionality reduction method. Here it is applied to the grades of 88 students across five exams. The dataset is small, but it shows how to read the three main outputs from PCA.</p>
 <ul>
-<li>The <strong>proportion of variance explained</strong> describes how much of the original data’s variation is captured by each PCA component. For example, if the data fell onto a flat (2D) disk in 3D space can be completely explained using only two dimensions, so the variance explained would be completely concentrated in the first two PC dimensions. In the exam data, it’s in fact mostly explained by one dimension.</li>
+<li>The <strong>proportion of variance explained</strong> describes how much of the original data’s variation is captured by each PCA component. For example, data falling onto a flat (2D) disk in 3D space can be completely explained using only two dimensions, so the variance explained would be completely concentrated in the first two PC dimensions. In this dataset, it’s in fact mostly explained by one dimension.</li>
 </ul>
 <div class="cell">
 <div class="cell-output-display">
@@ -1091,7 +1091,7 @@ Figure&nbsp;13: UMAP on the same 8 cluster data, made using different choices of
 </div>
 </div>
 </div></li>
-<li><p>The distances between clsuters and density of points in UMAP can be distorted. It can give the impression of clusters that are not actually present. For example, the exams data were one cloud in PCA, but UMAP with certain hyperparameters creates separate clumps.</p>
+<li><p>The distances between clusters and the density of points in UMAP can be distorted. It can give the impression of clusters that are not actually present. For example, the exams data were one cloud in PCA, but UMAP with certain hyperparameters creates separate clumps.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-umap-artifacts" class="quarto-float quarto-figure quarto-figure-center anchored">

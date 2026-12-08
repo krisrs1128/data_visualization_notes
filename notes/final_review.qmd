@@ -10,7 +10,7 @@ execute:
     echo: true
     message: false
     warning: false
-    cache: false
+    cache: true
     eval: true
 ---
 
@@ -369,7 +369,10 @@ joined.
             geom_edge_link() +
             geom_node_label(aes(label = id)) +
             labs(title = title) +
-            theme(plot.title = element_text(family = "mono", hjust = 0.5))
+            theme(
+                plot.title = element_text(family = "mono", hjust = 0.5),
+                panel.border = element_rect(linewidth = 1)
+            )
     }
 
     thumbnail(G1, "G1") + thumbnail(G2, "G2") + thumbnail(G12, "graph_join(G1, G2)")
@@ -399,266 +402,266 @@ could compute the neighborhood sizes using `local_size()`.
 
 ## Uncertainty Visualization
 
-1. In these notes, we,
+17. In these notes, we,
 
-   - Explained frequency framing and how it can be applied to binary and continuous data.
-   - Introduced visual encodings that can serve as alternatives to error bars when viewing collections of uncertain point estimates.
-   - Described how confidence bands and hypothetical outcome plots can be used to represent uncertainty in visualizations of functions.
+    - Explained frequency framing and how it can be applied to binary and continuous data.
+    - Introduced visual encodings that can serve as alternatives to error bars when viewing collections of uncertain point estimates.
+    - Described how confidence bands and hypothetical outcome plots can be used to represent uncertainty in visualizations of functions.
 
-1. The figure summaries the types of uncertainty visualization problems we might
+18. The figure summaries the types of uncertainty visualization problems we might
 encounter in practice (along columns). The more standard approaches are given in
 the first row. These rely on communicating statistical estimates in a vacuum,
 without giving more details. The bottom row gives one representative approach
 from more advanced uncertainty visualization approaches that show more details,
 like by using frequency framing.
 
-   ```{r}
-   #| label: uncertainty-setup
-   #| echo: false
-   library(ggdist)
-   library(distributional)
-   theme_set(theme_classic(base_size = 12))
-   set.seed(20261208)
+    ```{r}
+    #| label: uncertainty-setup
+    #| echo: false
+    library(ggdist)
+    library(distributional)
+    theme_set(theme_classic(base_size = 12))
+    set.seed(20261208)
 
-   # examples from the uncertainty notes
-   forecast <- tibble(mean = 1.1, sd = 2.4)
-   estimates <- tibble(
-       id = factor(LETTERS[1:5], levels = LETTERS[5:1]),
-       mean = c(-0.6, 0.2, 0.5, 1.1, 1.8),
-       sd = c(0.5, 0.25, 0.7, 0.35, 0.5)
-   )
-   supernova <- read_csv("https://raw.githubusercontent.com/krisrs1128/stat679_code/main/examples/week13/supernova.csv")
-   draws <- read_csv("data/hop_outcomes.csv") |>
-       select(E3, Magnitude, .draw)
-   band <- draws |>
-       group_by(E3) |>
-       summarise(lower = quantile(Magnitude, 0.025), upper = quantile(Magnitude, 0.975))
+    # examples from the uncertainty notes
+    forecast <- tibble(mean = 1.1, sd = 2.4)
+    estimates <- tibble(
+        id = factor(LETTERS[1:5], levels = LETTERS[5:1]),
+        mean = c(-0.6, 0.2, 0.5, 1.1, 1.8),
+        sd = c(0.5, 0.25, 0.7, 0.35, 0.5)
+    )
+    supernova <- read_csv("https://raw.githubusercontent.com/krisrs1128/stat679_code/main/examples/week13/supernova.csv")
+    draws <- read_csv("data/hop_outcomes.csv") |>
+        select(E3, Magnitude, .draw)
+    band <- draws |>
+        group_by(E3) |>
+        summarise(lower = quantile(Magnitude, 0.025), upper = quantile(Magnitude, 0.975))
 
-   # titles name the encoding and subtitles give the layer that draws it
-   code_panel <- function(p, title = NULL, code = NULL) {
-       p +
-           labs(title = title, subtitle = code) +
-           theme(
-               plot.title.position = "plot",
-               plot.title = element_text(size = 12),
-               plot.subtitle = element_text(family = "mono", size = 9)
-           )
-   }
-   no_y <- theme(
-       axis.line.y = element_blank(),
-       axis.text.y = element_blank(),
-       axis.ticks.y = element_blank(),
-       axis.title.y = element_blank()
-   )
-   binary_colors <- c(yes = "#595959", no = "#D9D9D9")
-   forecast_colors <- c("FALSE" = "#400D3C", "TRUE" = "#ADD9CC")
-   ```
+    # titles name the encoding and subtitles give the layer that draws it
+    code_panel <- function(p, title = NULL, code = NULL) {
+        p +
+            labs(title = title, subtitle = code) +
+            theme(
+                plot.title.position = "plot",
+                plot.title = element_text(size = 12),
+                plot.subtitle = element_text(family = "mono", size = 9)
+            )
+    }
+    no_y <- theme(
+        axis.line.y = element_blank(),
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank(),
+        axis.title.y = element_blank()
+    )
+    binary_colors <- c(yes = "#595959", no = "#D9D9D9")
+    forecast_colors <- c("FALSE" = "#400D3C", "TRUE" = "#ADD9CC")
+    ```
 
-   ```{r}
-   #| label: fig-uncertainty-overview
-   #| echo: false
-   #| fig-width: 10
-   #| fig-height: 5
-   #| fig-cap: "Examples of uncertay visualization problem types (columns) and approaches with varying level of detail(rows)."
-   binary <- tibble(outcome = factor(c("yes", "no"), levels = c("yes", "no")), prob = c(0.1, 0.9))
-   icons <- expand_grid(col = 1:10, row = 1:10) |>
-       mutate(outcome = sample(rep(c("yes", "no"), c(10, 90))))
+    ```{r}
+    #| label: fig-uncertainty-overview
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 5
+    #| fig-cap: "Examples of uncertay visualization problem types (columns) and approaches with varying level of detail(rows)."
+    binary <- tibble(outcome = factor(c("yes", "no"), levels = c("yes", "no")), prob = c(0.1, 0.9))
+    icons <- expand_grid(col = 1:10, row = 1:10) |>
+        mutate(outcome = sample(rep(c("yes", "no"), c(10, 90))))
 
-   p_bar <- ggplot(binary, aes(prob, "", fill = outcome)) +
-       geom_col(width = 0.4, position = position_stack(reverse = TRUE)) +
-       annotate("text", x = 0.05, y = 1.35, label = "P(yes) = 0.1", hjust = 0, size = 3.5) +
-       scale_fill_manual(values = binary_colors, guide = "none") +
-       scale_x_continuous(breaks = c(0, 0.5, 1), expand = c(0, 0)) +
-       labs(x = "Probability") +
-       no_y
-   p_icons <- ggplot(icons, aes(col, row, fill = outcome)) +
-       geom_tile(col = "white", linewidth = 0.6) +
-       scale_fill_manual(values = binary_colors, guide = "none") +
-       coord_fixed() +
-       theme_void()
-   p_density <- ggplot(forecast) +
-       stat_slab(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0))) +
-       scale_fill_manual(values = forecast_colors, guide = "none") +
-       labs(x = "Forecasted difference") +
-       no_y
-   p_dots <- ggplot(forecast) +
-       stat_dots(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0)), quantiles = 50, layout = "weave", col = NA) +
-       scale_fill_manual(values = forecast_colors, guide = "none") +
-       labs(x = "Forecasted difference") +
-       no_y
-   p_errorbar <- ggplot(estimates, aes(y = id)) +
-       geom_errorbarh(aes(xmin = mean - 1.96 * sd, xmax = mean + 1.96 * sd), height = 0.3) +
-       labs(x = "Estimate", y = NULL)
-   p_estimate_dots <- ggplot(estimates, aes(y = id)) +
-       stat_dots(aes(xdist = dist_normal(mean, sd)), quantiles = 20, layout = "weave", fill = "#6894A6", col = NA) +
-       labs(x = "Estimate", y = NULL)
-   p_band <- ggplot(band) +
-       geom_ribbon(aes(E3, ymin = lower, ymax = upper), fill = "#a0b9a4", alpha = 0.6) +
-       geom_point(data = supernova, aes(E3, Magnitude), size = 0.6)
-   p_curves <- ggplot(filter(draws, .draw <= 30), aes(E3, Magnitude)) +
-       geom_line(aes(group = .draw), col = "#9a9a9a", alpha = 0.6, linewidth = 0.4) +
-       geom_point(data = supernova, size = 0.6)
+    p_bar <- ggplot(binary, aes(prob, "", fill = outcome)) +
+        geom_col(width = 0.4, position = position_stack(reverse = TRUE)) +
+        annotate("text", x = 0.05, y = 1.35, label = "P(yes) = 0.1", hjust = 0, size = 3.5) +
+        scale_fill_manual(values = binary_colors, guide = "none") +
+        scale_x_continuous(breaks = c(0, 0.5, 1), expand = c(0, 0)) +
+        labs(x = "Probability") +
+        no_y
+    p_icons <- ggplot(icons, aes(col, row, fill = outcome)) +
+        geom_tile(col = "white", linewidth = 0.6) +
+        scale_fill_manual(values = binary_colors, guide = "none") +
+        coord_fixed() +
+        theme_void()
+    p_density <- ggplot(forecast) +
+        stat_slab(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0))) +
+        scale_fill_manual(values = forecast_colors, guide = "none") +
+        labs(x = "Forecasted difference") +
+        no_y
+    p_dots <- ggplot(forecast) +
+        stat_dots(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0)), quantiles = 50, layout = "weave", col = NA) +
+        scale_fill_manual(values = forecast_colors, guide = "none") +
+        labs(x = "Forecasted difference") +
+        no_y
+    p_errorbar <- ggplot(estimates, aes(y = id)) +
+        geom_errorbarh(aes(xmin = mean - 1.96 * sd, xmax = mean + 1.96 * sd), height = 0.3) +
+        labs(x = "Estimate", y = NULL)
+    p_estimate_dots <- ggplot(estimates, aes(y = id)) +
+        stat_dots(aes(xdist = dist_normal(mean, sd)), quantiles = 20, layout = "weave", fill = "#6894A6", col = NA) +
+        labs(x = "Estimate", y = NULL)
+    p_band <- ggplot(band) +
+        geom_ribbon(aes(E3, ymin = lower, ymax = upper), fill = "#a0b9a4", alpha = 0.6) +
+        geom_point(data = supernova, aes(E3, Magnitude), size = 0.6)
+    p_curves <- ggplot(filter(draws, .draw <= 30), aes(E3, Magnitude)) +
+        geom_line(aes(group = .draw), col = "#9a9a9a", alpha = 0.6, linewidth = 0.4) +
+        geom_point(data = supernova, size = 0.6)
 
-   row_label <- function(text) {
-       wrap_elements(full = grid::textGrob(text, rot = 90, gp = grid::gpar(fontsize = 11, fontface = "bold")))
-   }
+    row_label <- function(text) {
+        wrap_elements(full = grid::textGrob(text, rot = 90, gp = grid::gpar(fontsize = 11, fontface = "bold")))
+    }
 
-   wrap_plots(
-       row_label("Coarse Summary"),
-       code_panel(p_bar, "Binary outcome", "geom_col()"),
-       code_panel(p_density, "Continuous outcome", "stat_slab()"),
-       code_panel(p_errorbar, "Many estimates", "geom_errorbarh()"),
-       code_panel(p_band, "A function", "geom_ribbon()"),
-       row_label("Detailed Description"),
-       code_panel(p_icons, code = "geom_tile()"),
-       code_panel(p_dots, code = "stat_dots()"),
-       code_panel(p_estimate_dots, code = "stat_dots()"),
-       code_panel(p_curves, code = "geom_line(aes(group = .draw))"),
-       nrow = 2,
-       widths = c(0.18, 1, 1, 1, 1)
-   )
-   ```
+    wrap_plots(
+        row_label("Coarse Summary"),
+        code_panel(p_bar, "Binary outcome", "geom_col()"),
+        code_panel(p_density, "Continuous outcome", "stat_slab()"),
+        code_panel(p_errorbar, "Many estimates", "geom_errorbarh()"),
+        code_panel(p_band, "A function", "geom_ribbon()"),
+        row_label("Detailed Description"),
+        code_panel(p_icons, code = "geom_tile()"),
+        code_panel(p_dots, code = "stat_dots()"),
+        code_panel(p_estimate_dots, code = "stat_dots()"),
+        code_panel(p_curves, code = "geom_line(aes(group = .draw))"),
+        nrow = 2,
+        widths = c(0.18, 1, 1, 1, 1)
+    )
+    ```
 
-1. Frequency framing communicates probabilities in terms of frequencies of
+19. Frequency framing communicates probabilities in terms of frequencies of
 hypothetical outcomes. These are often more accurately read by nonexperts. One
 trade-off is that visualizations with fewer dots are easier to read but may not
 be as faithful to the true probabilities. For example, the figures below are all
 trying to show that the probability that $X > 0$ is 0.68, but the actual
 fraction of green circles in the left figure is 0.7.
 
-   ```{r}
-   #| label: fig-dot-counts
-   #| echo: false
-   #| fig-width: 10
-   #| fig-height: 2
-   #| fig-cap: "The election forecast from the notes, shown with more and more dots. The fraction of teal dots approximates the probability that party A wins."
-   dot_panel <- function(n) {
-       p <- ggplot(forecast) +
-           stat_dots(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0)), quantiles = n, layout = "weave", col = NA) +
-           scale_fill_manual(values = forecast_colors, guide = "none") +
-           coord_cartesian(xlim = c(-7, 9.5)) +
-           labs(x = NULL) +
-           no_y
-       n_above <- sum(layer_data(p)$x > 0)
-       code_panel(p) +
-           theme(plot.subtitle = element_text(size = 8))
-   }
+    ```{r}
+    #| label: fig-dot-counts
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 2
+    #| fig-cap: "The election forecast from the notes, shown with more and more dots. The fraction of teal dots approximates the probability that party A wins."
+    dot_panel <- function(n) {
+        p <- ggplot(forecast) +
+            stat_dots(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0)), quantiles = n, layout = "weave", col = NA) +
+            scale_fill_manual(values = forecast_colors, guide = "none") +
+            coord_cartesian(xlim = c(-7, 9.5)) +
+            labs(x = NULL) +
+            no_y
+        n_above <- sum(layer_data(p)$x > 0)
+        code_panel(p) +
+            theme(plot.subtitle = element_text(size = 8))
+    }
 
-   p_limit <- ggplot(forecast) +
-       stat_slab(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0))) +
-       scale_fill_manual(values = forecast_colors, guide = "none") +
-       coord_cartesian(xlim = c(-7, 9.5)) +
-       labs(x = NULL) +
-       no_y
+    p_limit <- ggplot(forecast) +
+        stat_slab(aes(xdist = dist_normal(mean, sd), fill = after_stat(x > 0))) +
+        scale_fill_manual(values = forecast_colors, guide = "none") +
+        coord_cartesian(xlim = c(-7, 9.5)) +
+        labs(x = NULL) +
+        no_y
 
-   map(c(10, 20, 50, 100), dot_panel) |>
-       append(list(code_panel(p_limit, sprintf("P(X > 0) = %.2f", 1 - pnorm(0, 1.1, 2.4)), "stat_slab()"))) |>
-       wrap_plots(nrow = 1)
-   ```
+    map(c(10, 20, 50, 100), dot_panel) |>
+        append(list(code_panel(p_limit, sprintf("P(X > 0) = %.2f", 1 - pnorm(0, 1.1, 2.4)), "stat_slab()"))) |>
+        wrap_plots(nrow = 1)
+    ```
 
-4. Frequency framing is challenging when there are many point estimates that we
+20. Frequency framing is challenging when there are many point estimates that we
 need to communicate point estimates about (the dots get too small and the plots
 get too busy). We discussed many layers from the `ggdist` package that can be
 used to communicate uncertainy more compactly than frequency framing plots.
 
-   ```{r}
-   #| label: fig-halfeye-anatomy
-   #| echo: false
-   #| fig-width: 6
-   #| fig-height: 2.4
-   #| out-width: 75%
-   #| fig-cap: "An example half-eye visualization made with ggdist, which shows uncertainty more compactly than frequency framing."
-   bracket <- function(x, y, label) {
-       list(
-           annotate("segment", x = x[1], xend = x[2], y = y, yend = y, linewidth = 0.3),
-           annotate("segment", x = x, xend = x, y = y - 0.03, yend = y + 0.03, linewidth = 0.3),
-           annotate("text", x = mean(x), y = y - 0.08, label = label, size = 3.3, vjust = 1)
-       )
-   }
-   arrow_label <- function(x, y, xend, yend, label, hjust) {
-       list(
-           annotate("text", x = x, y = y, label = label, size = 3.3, hjust = hjust),
-           annotate("segment", x = x + 0.05 * sign(xend - x), xend = xend, y = y, yend = yend, linewidth = 0.3, arrow = arrow(length = unit(0.07, "in")))
-       )
-   }
+    ```{r}
+    #| label: fig-halfeye-anatomy
+    #| echo: false
+    #| fig-width: 6
+    #| fig-height: 2.4
+    #| out-width: 75%
+    #| fig-cap: "An example half-eye visualization made with ggdist, which shows uncertainty more compactly than frequency framing."
+    bracket <- function(x, y, label) {
+        list(
+            annotate("segment", x = x[1], xend = x[2], y = y, yend = y, linewidth = 0.3),
+            annotate("segment", x = x, xend = x, y = y - 0.03, yend = y + 0.03, linewidth = 0.3),
+            annotate("text", x = mean(x), y = y - 0.08, label = label, size = 3.3, vjust = 1)
+        )
+    }
+    arrow_label <- function(x, y, xend, yend, label, hjust) {
+        list(
+            annotate("text", x = x, y = y, label = label, size = 3.3, hjust = hjust),
+            annotate("segment", x = x + 0.05 * sign(xend - x), xend = xend, y = y, yend = yend, linewidth = 0.3, arrow = arrow(length = unit(0.07, "in")))
+        )
+    }
 
-   p_anatomy <- ggplot(tibble(mean = 0, sd = 1)) +
-       stat_halfeye(aes(xdist = dist_normal(mean, sd), y = 0), .width = c(0.66, 0.95), fill = "#c6d4dc") +
-       bracket(qnorm(c(0.17, 0.83)), -0.12, "thick bar: 66% interval") +
-       bracket(qnorm(c(0.025, 0.975)), -0.36, "thin bar: 95% interval") +
-       arrow_label(1.3, 0.62, 0.75, 0.48, "overall density", hjust = 0) +
-       arrow_label(-1.3, 0.35, -0.08, 0.03, "point: median", hjust = 1) +
-       scale_y_continuous(limits = c(-0.55, 1)) +
-       coord_cartesian(xlim = c(-3.2, 3.2)) +
-       labs(x = NULL) +
-       no_y
-   code_panel(p_anatomy, code = "stat_halfeye(aes(xdist = dist_normal(mean, sd)), .width = c(0.66, 0.95))")
-   ```
+    p_anatomy <- ggplot(tibble(mean = 0, sd = 1)) +
+        stat_halfeye(aes(xdist = dist_normal(mean, sd), y = 0), .width = c(0.66, 0.95), fill = "#c6d4dc") +
+        bracket(qnorm(c(0.17, 0.83)), -0.12, "thick bar: 66% interval") +
+        bracket(qnorm(c(0.025, 0.975)), -0.36, "thin bar: 95% interval") +
+        arrow_label(1.3, 0.62, 0.75, 0.48, "overall density", hjust = 0) +
+        arrow_label(-1.3, 0.35, -0.08, 0.03, "point: median", hjust = 1) +
+        scale_y_continuous(limits = c(-0.55, 1)) +
+        coord_cartesian(xlim = c(-3.2, 3.2)) +
+        labs(x = NULL) +
+        no_y
+    code_panel(p_anatomy, code = "stat_halfeye(aes(xdist = dist_normal(mean, sd)), .width = c(0.66, 0.95))")
+    ```
 
-1. Here is the full collection of `ggdist` layers (and one ggplot2 layer) that
+21. Here is the full collection of `ggdist` layers (and one ggplot2 layer) that
 we considered. You should understand how to read these figures.
 
-   ```{r}
-   #| label: fig-estimate-gallery
-   #| echo: false
-   #| fig-width: 10
-   #| fig-height: 5.5
-   #| fig-cap: "Alternative encodings of the same point estimate uncertainty."
-   p_base <- ggplot(estimates, aes(y = id)) +
-       coord_cartesian(xlim = c(-2.2, 3.2)) +
-       labs(x = NULL, y = NULL)
-   dist_aes <- aes(xdist = dist_normal(mean, sd))
+    ```{r}
+    #| label: fig-estimate-gallery
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 5.5
+    #| fig-cap: "Alternative encodings of the same point estimate uncertainty."
+    p_base <- ggplot(estimates, aes(y = id)) +
+        coord_cartesian(xlim = c(-2.2, 3.2)) +
+        labs(x = NULL, y = NULL)
+    dist_aes <- aes(xdist = dist_normal(mean, sd))
 
-   list(
-       code_panel(p_base + geom_errorbarh(aes(xmin = mean - 1.96 * sd, xmax = mean + 1.96 * sd), height = 0.3), "Error bar", "geom_errorbarh()"),
-       code_panel(p_base + stat_pointinterval(dist_aes), "Graded interval", "stat_pointinterval()"),
-       code_panel(p_base + stat_interval(dist_aes, .width = c(0.66, 0.9, 0.95)) + scale_color_brewer(guide = "none"), "Interval", "stat_interval()"),
-       code_panel(p_base + stat_gradientinterval(dist_aes, fill_type = "segments", fill = "#64798C"), "Gradient interval", "stat_gradientinterval()"),
-       code_panel(p_base + stat_halfeye(dist_aes, fill = "#c6d4dc"), "Half-eye", "stat_halfeye()"),
-       code_panel(p_base + stat_dotsinterval(dist_aes, quantiles = 30, layout = "weave", fill = "#6894A6", col = NA), "Dots + interval", "stat_dotsinterval()"),
-       code_panel(p_base + stat_slab(dist_aes, height = 1.8, col = "black", fill = "#6894A6", linewidth = 0.3), "Ridgeline", "stat_slab()"),
-       code_panel(p_base + stat_ccdfinterval(dist_aes, fill = "#d4dae0", col = "#64798C"), "CCDF", "stat_ccdfinterval()")
-   ) |>
-       wrap_plots(nrow = 2)
-   ```
+    list(
+        code_panel(p_base + geom_errorbarh(aes(xmin = mean - 1.96 * sd, xmax = mean + 1.96 * sd), height = 0.3), "Error bar", "geom_errorbarh()"),
+        code_panel(p_base + stat_pointinterval(dist_aes), "Graded interval", "stat_pointinterval()"),
+        code_panel(p_base + stat_interval(dist_aes, .width = c(0.66, 0.9, 0.95)) + scale_color_brewer(guide = "none"), "Interval", "stat_interval()"),
+        code_panel(p_base + stat_gradientinterval(dist_aes, fill_type = "segments", fill = "#64798C"), "Gradient interval", "stat_gradientinterval()"),
+        code_panel(p_base + stat_halfeye(dist_aes, fill = "#c6d4dc"), "Half-eye", "stat_halfeye()"),
+        code_panel(p_base + stat_dotsinterval(dist_aes, quantiles = 30, layout = "weave", fill = "#6894A6", col = NA), "Dots + interval", "stat_dotsinterval()"),
+        code_panel(p_base + stat_slab(dist_aes, height = 1.8, col = "black", fill = "#6894A6", linewidth = 0.3), "Ridgeline", "stat_slab()"),
+        code_panel(p_base + stat_ccdfinterval(dist_aes, fill = "#d4dae0", col = "#64798C"), "CCDF", "stat_ccdfinterval()")
+    ) |>
+        wrap_plots(nrow = 2)
+    ```
 
-   | Encoding | Strength | Weakness |
-   |:--|:----|:----|
-   | Error bar | Very compact, and easy to integrate into other plot types | Depends on the interval's signifcance level |
-   | Graded interval | Shows multiple levels (default 66 and 95%) at once | Doesn't show the shape of the distribution |
-   | Interval and gradient interval | Compactly shows continuous density difference | Diffulct to compare exact probabilities |
-   | Half-eye | Shows the full distribution along with graded summaries | Needs more space per estimate |
-   | Dots + interval | Gives frequency framing | Illegible when there are many estimates |
-   | Ridgeline | Compactly shows many groups at once | No frequency framing |
-   | CCDF | Supports accurate probability comparisons | Needs training to read |
+    | Encoding | Strength | Weakness |
+    |:--|:----|:----|
+    | Error bar | Very compact, and easy to integrate into other plot types | Depends on the interval's signifcance level |
+    | Graded interval | Shows multiple levels (default 66 and 95%) at once | Doesn't show the shape of the distribution |
+    | Interval and gradient interval | Compactly shows continuous density difference | Diffulct to compare exact probabilities |
+    | Half-eye | Shows the full distribution along with graded summaries | Needs more space per estimate |
+    | Dots + interval | Gives frequency framing | Illegible when there are many estimates |
+    | Ridgeline | Compactly shows many groups at once | No frequency framing |
+    | CCDF | Supports accurate probability comparisons | Needs training to read |
 
-   : Trade-offs between encodings of uncertain point estimates {#tbl-point-estimates}
+    : Trade-offs between encodings of uncertain point estimates {#tbl-point-estimates}
 
-5. ggdist layers support two types of arguments. One option is to use `xdist` to
+22. ggdist layers support two types of arguments. One option is to use `xdist` to
 pass the formula for a probability distribution that represents the uncertainty.
 For example, `xdist=dist_normal(mean, sd)` gives the formula for a normal
 distribution with mean `mean` and standard deviation `sd`. Alternatively, we can
 use `x` to pass in samples of hypothetical values, and ggdist will estimate the
 distribution for us.
 
-   ```{r}
-   #| echo: false
-   #| results: asis
-   samples <- estimates |>
-       arrange(desc(id)) |>
-       head(2) |>
-       mutate(x = map2(mean, sd, ~ round(rnorm(3, .x, .y), 2))) |>
-       unnest(x) |>
-       transmute(id = as.character(id), x = as.character(x)) |>
-       add_row(id = "⋮", x = "⋮")
+    ```{r}
+    #| echo: false
+    #| results: asis
+    samples <- estimates |>
+        arrange(desc(id)) |>
+        head(2) |>
+        mutate(x = map2(mean, sd, ~ round(rnorm(3, .x, .y), 2))) |>
+        unnest(x) |>
+        transmute(id = as.character(id), x = as.character(x)) |>
+        add_row(id = "⋮", x = "⋮")
 
-   tables_row(list(
-       "<code>aes(xdist = dist_normal(mean, sd), y = id)</code>" = arrange(estimates, desc(id)),
-       "<code>aes(x = x, y = id)</code>" = samples
-   ), widths = c(0.45, 0.3))
-   ```
+    tables_row(list(
+        "<code>aes(xdist = dist_normal(mean, sd), y = id)</code>" = arrange(estimates, desc(id)),
+        "<code>aes(x = x, y = id)</code>" = samples
+    ), widths = c(0.45, 0.3))
+    ```
 
-1. We also discussed how to visualize uncertainty in fitted curves. Our notes
+23. We also discussed how to visualize uncertainty in fitted curves. Our notes
 used the bootstrap, which perturbs the original data, refits the model on the
 perturbed versions, and looks at predictions across a shared set of $x$ values.
 Each fit gives one hypothetical curve. To visualize uncertainty across these
@@ -666,57 +669,359 @@ hypothetical curves, we used pointwise confidence bands, pointwise confidence
 bands with hypothetical curves overlaid, and hypothetical outcome plot
 animations.
 
-   ```{r}
-   #| echo: false
-   #| results: asis
-   # embed small versions of the plots directly in the page
-   png_uri <- function(p) {
-       path <- tempfile(fileext = ".png")
-       ggsave(path, p, width = 7, height = 5, dpi = 72)
-       image_uri(path)
-   }
+    ```{r}
+    #| echo: false
+    #| results: asis
+    # embed small versions of the plots directly in the page
+    png_uri <- function(p) {
+        path <- tempfile(fileext = ".png")
+        ggsave(path, p, width = 7, height = 5, dpi = 72)
+        image_uri(path)
+    }
 
-   p_overlay <- ggplot(filter(draws, .draw <= 50), aes(E3, Magnitude)) +
-       geom_line(aes(group = .draw), col = "#9a9a9a", alpha = 0.6, linewidth = 0.6) +
-       geom_point(data = supernova, size = 1.5)
-   p_ribbon <- ggplot(band) +
-       geom_ribbon(aes(E3, ymin = lower, ymax = upper), fill = "#a0b9a4", alpha = 0.6) +
-       geom_point(data = supernova, aes(E3, Magnitude), size = 1.5)
+    p_overlay <- ggplot(filter(draws, .draw <= 50), aes(E3, Magnitude)) +
+        geom_line(aes(group = .draw), col = "#9a9a9a", alpha = 0.6, linewidth = 0.6) +
+        geom_point(data = supernova, size = 1.5)
+    p_ribbon <- ggplot(band) +
+        geom_ribbon(aes(E3, ymin = lower, ymax = upper), fill = "#a0b9a4", alpha = 0.6) +
+        geom_point(data = supernova, aes(E3, Magnitude), size = 1.5)
 
-   cat(
-       "```{=html}",
-       "<style>",
-       ".itree .n { display: flex; align-items: center; }",
-       ".itree .lab { padding: 4px 10px; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; font-size: 0.9em; text-align: center; }",
-       ".itree .kids { position: relative; display: flex; flex-direction: column; margin-left: 20px; }",
-       ".itree .kids::before { content: ''; position: absolute; left: -20px; top: 50%; width: 20px; border-top: 1px solid #888; }",
-       ".itree .kids > .n { position: relative; padding: 6px 0 6px 20px; }",
-       ".itree .kids > .n::before { content: ''; position: absolute; left: 0; top: 50%; width: 20px; border-top: 1px solid #888; }",
-       ".itree .kids > .n::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid #888; }",
-       ".itree .kids > .n:first-child::after { top: 50%; }",
-       ".itree .kids > .n:last-child::after { bottom: 50%; }",
-       ".itree .leaf { display: flex; align-items: center; gap: 12px; }",
-       ".itree .leaf .lab { width: 90px; flex: none; }",
-       ".itree .leaf .media { width: 170px; flex: none; text-align: center; }",
-       ".itree .leaf .media img { max-width: 170px; max-height: 130px; border: 1px solid #ccc; }",
-       ".itree .leaf .cap { font-size: 0.8em; color: #555; max-width: 210px; }",
-       ".itree .root { text-align: left; line-height: 1.6; }",
-       "</style>",
-       "<div class='itree'>",
-       "<div class='n'><div class='lab root'>data<br>&darr; <code>bootstraps()</code><br>&darr; <code>gam()</code><br>&darr; <code>predict()</code><br>&darr; <code>bind_rows()</code><br><b>draws</b></div>",
-       "<div class='kids'>",
-       sprintf("<div class='n'><div class='leaf'><div class='lab'>overlay</div><div class='media'><img src='%s'></div><div class='cap'>We can all the curves from the perturbed data fits simultaneously.<br><code>geom_line(aes(group = .draw))</code></div></div></div>", png_uri(p_overlay)),
-       sprintf("<div class='n'><div class='leaf'><div class='lab'>pointwise band</div><div class='media'><img src='%s'></div><div class='cap'>The bands represent quantiles in the fitted value across predicted values at each <i>x</i>.<br><code>group_by(E3) |&gt; summarise(...)</code><br><code>geom_ribbon()</code></div></div></div>", png_uri(p_ribbon)),
-       "<div class='n'><div class='leaf'><div class='lab'>HOP</div><div class='media'><img src='figures/gam_hypo.gif'></div><div class='cap'>Hypothetical outcome plots show variation across animated frames.<br><code>transition_states(.draw)</code></div></div></div>",
-       "</div></div>",
-       "</div>",
-       "```",
-       sep = "\n"
-   )
-   ```
-
-## Visualizing Predictions
-
-**Prior and Posterior Predictive**
+    cat(
+        "```{=html}",
+        "<style>",
+        ".itree .n { display: flex; align-items: center; }",
+        ".itree .lab { padding: 4px 10px; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; font-size: 0.9em; text-align: center; }",
+        ".itree .kids { position: relative; display: flex; flex-direction: column; margin-left: 20px; }",
+        ".itree .kids::before { content: ''; position: absolute; left: -20px; top: 50%; width: 20px; border-top: 1px solid #888; }",
+        ".itree .kids > .n { position: relative; padding: 6px 0 6px 20px; }",
+        ".itree .kids > .n::before { content: ''; position: absolute; left: 0; top: 50%; width: 20px; border-top: 1px solid #888; }",
+        ".itree .kids > .n::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid #888; }",
+        ".itree .kids > .n:first-child::after { top: 50%; }",
+        ".itree .kids > .n:last-child::after { bottom: 50%; }",
+        ".itree .leaf { display: flex; align-items: center; gap: 12px; }",
+        ".itree .leaf .lab { width: 90px; flex: none; }",
+        ".itree .leaf .media { width: 170px; flex: none; text-align: center; }",
+        ".itree .leaf .media img { max-width: 170px; max-height: 130px; border: 1px solid #ccc; }",
+        ".itree .leaf .cap { font-size: 0.8em; color: #555; max-width: 210px; }",
+        ".itree .root { text-align: left; line-height: 1.6; }",
+        "</style>",
+        "<div class='itree'>",
+        "<div class='n'><div class='lab root'>Get predictions from a model trained on perturbed versions of the data.</div>",
+        "<div class='kids'>",
+        sprintf("<div class='n'><div class='leaf'><div class='lab'>overlay</div><div class='media'><img src='%s'></div><div class='cap'>We can show all the curves from the perturbed data fits simultaneously.<br><code>geom_line(aes(group = .draw))</code></div></div></div>", png_uri(p_overlay)),
+        sprintf("<div class='n'><div class='leaf'><div class='lab'>pointwise band</div><div class='media'><img src='%s'></div><div class='cap'>The bands show quantiles of the perturbed model fits at each <i>x</i>.<br><code>group_by(x) |&gt; summarise(...)</code> then <br><code>geom_ribbon()</code></div></div></div>", png_uri(p_ribbon)),
+        "<div class='n'><div class='leaf'><div class='lab'>HOP</div><div class='media'><img src='figures/gam_hypo.gif'></div><div class='cap'>Hypothetical outcome plots show variation across animated frames.<br><code>transition_states(.draw)</code></div></div></div>",
+        "</div></div>",
+        "</div>",
+        "```",
+        sep = "\n"
+    )
+    ```
 
 ## Dimensionality Reduction
+
+24. The purpose of this lecture was to describe why high-dimensional data need
+new visualization methods, explain how to read output from PCA and UMAP (and
+avoid common ways of misreading them), and know the strengths and weaknesses of
+each approach.
+
+    ```{r}
+    #| label: dimred-setup
+    #| echo: false
+    library(ggrepel)
+    library(uwot)
+    theme_set(
+        theme_minimal() +
+            theme(
+                panel.grid.minor = element_blank(),
+                panel.background = element_rect(fill = "#f7f7f7", color = NA),
+                panel.border = element_rect(fill = NA, color = "#0c0c0c", linewidth = 0.6),
+                legend.position = "bottom"
+            )
+    )
+
+    # marks out of 100 for 88 students, from Mardia, Kent, and Bibby (1979)
+    data("mathmark", package = "doBy")
+    marks <- as_tibble(mathmark) |>
+        mutate(student = row_number(), .before = 1)
+    exam_type <- c(
+        mechanics = "closed book", vectors = "closed book",
+        algebra = "open book", analysis = "open book", statistics = "open book"
+    )
+
+    # component signs are arbitrary, so flip them to make PC1 increase with the
+    # marks and PC2 and PC3 increase with mechanics
+    pca <- prcomp(select(marks, -student), scale. = TRUE)
+    flip <- sign(c(pca$rotation["algebra", 1], pca$rotation["mechanics", 2:3], 1, 1))
+    pca$rotation <- sweep(pca$rotation, 2, flip, "*")
+    pca$x <- sweep(pca$x, 2, flip, "*")
+    scores <- bind_cols(marks, as_tibble(pca$x[, 1:2]))
+
+    subject_axis <- function(df) {
+        mutate(df, type = exam_type[subject], subject = factor(subject, levels = rev(names(exam_type))))
+    }
+    ```
+
+25. High-dimensional data are data with many features for each sample (often more
+features than samples). The goal of dimensionality reduction is to derive new
+features from the original data which can be used to organize the samples into a
+lower-dimensional map.
+
+    ```{r}
+    #| echo: false
+    #| out-width: 70%
+    #| fig-cap: "Dimensionality reduction summarizes the $D$ original features with $K$ derived ones."
+    include_graphics("figures/derived-features.jpeg")
+    ```
+
+26. PCA is a linear dimensionality reduction method. Here it is applied to the
+marks of 88 students across five exam topics. The dataset is small, but it
+shows how to read the three main outputs from PCA.
+
+    - The **proportion of variance explained** describes how much of the original
+    data's variation is captured by each PCA component. For example, if the data
+    fell onto a flat (2D) disk in 3D space can be completely explained using only
+    two dimensions, so the variance explained would be completely concentrated in
+    the first two PC dimensions. In the exam data, it's in fact mostly explained
+    by one dimension.
+
+    ```{r}
+    #| label: fig-pca-variance
+    #| echo: false
+    #| fig-width: 7
+    #| fig-height: 3
+    #| fig-cap: "The proportion of variance explained by each principal component in the exams data."
+    variances <- tibble(component = colnames(pca$x), value = pca$sdev^2 / sum(pca$sdev^2))
+
+    ggplot(variances, aes(component, value)) +
+        geom_col() +
+        scale_y_continuous(expand = c(0, 0, 0.05, 0)) +
+        labs(x = "Principal component", y = "Proportion")
+    ```
+
+    - The **components** are derived features that explain the most variation in
+    the original high-dimensional feature space. In the exams data, the first
+    component has similar weight for each feature, and so it reflects
+    performance across all exams. The second component is a contrast between the
+    mechanics and vectors exams (which were closed book) with all others.
+
+    ```{r}
+    #| label: fig-pca-components
+    #| echo: false
+    #| fig-width: 9
+    #| fig-height: 3.5
+    #| fig-cap: "Components for the exams data PCA."
+    components <- as_tibble(pca$rotation[, 1:3], rownames = "subject") |>
+        pivot_longer(-subject, names_to = "component") |>
+        subject_axis()
+
+    ggplot(components, aes(value, subject)) +
+        geom_col() +
+        geom_vline(xintercept = 0, linewidth = 0.3) +
+        facet_wrap(~component) +
+        labs(x = "Weight", y = NULL)
+    ```
+
+    - The **scores** organize the students onto a map using these derived
+    features. For example, students further to the right have the highest
+    overall scores.  Notice that this plot only shows scores for two of the
+    components. If we wanted to visualize the third component, we would need to
+    change the figure so that one of its axes was PC3.
+
+    ```{r}
+    #| label: fig-pca-scores
+    #| echo: false
+    #| fig-width: 7
+    #| fig-height: 5
+    #| fig-cap: "Student-level scores in the exam data principal components analysis. We've labeled the official ranks for a few of the students."
+    highlight <- filter(scores, student %in% c(1, 66, 81, 88))
+
+    ggplot(scores, aes(PC1, PC2)) +
+        geom_hline(yintercept = 0, col = "grey60", linewidth = 0.3) +
+        geom_vline(xintercept = 0, col = "grey60", linewidth = 0.3) +
+        geom_point(col = "grey40") +
+        geom_label_repel(data = highlight, aes(label = student), size = 3.5, min.segment.length = 0, seed = 1) +
+        coord_equal() +
+        labs(x = "PC1", y = "PC2")
+    ```
+
+
+27. The point is that the components and scores together can be used to
+understand the original 5-dimensional exam scores vector. For example, based on
+the plot, we might expect,
+
+    - Since PC1 is associated with overall scores, Students 1 and 88 should be
+    very high and low perforemrs, respectively.
+    - Students with large positive values for PC2 should do better on the closed
+    book exams relative to the open book exams, regardless of their overall
+    score. We would expect Students 66 and 81 to very strong and weak at closed
+    book exams, respectively.
+
+    If we extract the original exam scores for those students, that's exactly
+    what we see. Notice that the "average" student lies at exactly $\left(0,
+    0\right)$ in the PCA.
+
+    ```{r}
+    #| echo: false
+    average <- marks |>
+        summarise(across(-student, mean)) |>
+        mutate(student = "average", PC1 = 0, PC2 = 0)
+
+    scores |>
+        filter(student %in% c(1, 88, 66, 81)) |>
+        arrange(match(student, c(1, 88, 66, 81))) |>
+        mutate(student = as.character(student)) |>
+        bind_rows(average) |>
+        kable(digits = c(0, 0, 0, 0, 0, 0, 1, 1))
+    ```
+
+28. The main choice to make when using PCA is whether we should analyze the
+features in their original units or apply a scaling transformation. The scaling
+transformation is important if the units features are measured on originally are
+not comparable to one another.
+
+29. UMAP is a nonlinear approach to dimensionality reduction. It first creates a
+graph connecting all points to their nearest neighbors in the original data
+space. It then uses a layout algorithm to organize the resulting graph in lower
+dimensions, so that tightly connected components are close to one another. This
+can help with nonlinear data, like the two moons example below, where no simple
+straight line can separate the groups, but where the nearest neighbor graph
+separates cleanly into components.
+
+    ```{r}
+    #| label: fig-umap-moons
+    #| echo: false
+    #| fig-width: 9
+    #| fig-height: 3
+    #| fig-cap: "UMAP builds a nearest neighbor graph (left) and then lays it out in fewer dimensions (right)."
+    set.seed(20261208)
+    n_moon <- 150
+    moons <- bind_rows(
+        tibble(angle = runif(n_moon, 0, pi), x = cos(angle), y = sin(angle), moon = "A"),
+        tibble(angle = runif(n_moon, 0, pi), x = 1 - cos(angle), y = 0.5 - sin(angle), moon = "B")
+    ) |>
+        mutate(x = x + rnorm(n(), sd = 0.08), y = y + rnorm(n(), sd = 0.08))
+    moons_matrix <- as.matrix(select(moons, x, y))
+
+    # links from each sample to its 8 nearest neighbors
+    neighbors <- apply(as.matrix(dist(moons_matrix)), 1, \(d) order(d)[2:9])
+    edges <- tibble(from = rep(seq_len(nrow(moons)), each = 8), to = as.vector(neighbors)) |>
+        mutate(x = moons$x[from], y = moons$y[from], xend = moons$x[to], yend = moons$y[to])
+
+    reductions <- bind_rows(
+        tibble(method = "PCA", value = prcomp(moons_matrix)$x[, 1], moon = moons$moon),
+        tibble(method = "UMAP", value = umap(moons_matrix, n_components = 1, n_neighbors = 30, seed = 1)[, 1], moon = moons$moon)
+    ) |>
+        group_by(method) |>
+        mutate(value = as.numeric(scale(value)))
+
+    p_graph <- ggplot(moons, aes(x, y)) +
+        geom_segment(data = edges, aes(xend = xend, yend = yend), col = "grey60", linewidth = 0.2) +
+        geom_point(aes(col = moon), size = 1) +
+        coord_equal() +
+        labs(title = "Nearest neighbors graph", x = NULL, y = NULL)
+    p_line <- ggplot(reductions, aes(value, method, col = moon)) +
+        geom_point(position = position_jitter(height = 0.15, seed = 1), size = 0.8) +
+        labs(title = "1D reduction", x = NULL, y = NULL)
+
+    p_graph + p_line &
+        scale_color_brewer(palette = "Set2", guide = "none")
+    ```
+
+30. UMAP's main hyperparameters are the number of neighbors (`n_neighbors`) and
+spring tension between nodes (`min_dist`). The number of neighbors controls how
+much emphasis the algorithm puts on preserving local vs. global structure. For
+example, the data below shows eight clusters along a 1D line in 20 dimensions.
+For small values of `n_neighbors` the ordering of the clusters is lost.
+`min_dist` controls how tightly similar points are packed together.
+
+    ```{r}
+    #| label: fig-umap-hyperparameters
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 5.5
+    #| fig-cap: "UMAP on the same 8 cluster data, made using different choices of the `n_neighbors` and `min_dist` hyperparameters. In the top row we fixed `min_dist = 0.1` and in the bottom row we fixed `n_neighbors = 50`."
+    set.seed(20261208)
+    direction <- rnorm(20)
+    direction <- direction / sqrt(sum(direction^2))
+    line_clusters <- map(1:8, \(i) matrix(rnorm(40 * 20), 40, 20) + matrix(6 * i * direction, 40, 20, byrow = TRUE))
+    line_clusters <- do.call(rbind, line_clusters)
+    position <- rep(1:8, each = 40)
+
+    umap_panel <- function(n_neighbors, min_dist, title) {
+        layout <- umap(line_clusters, n_neighbors = n_neighbors, min_dist = min_dist, seed = 1)
+        ggplot(tibble(u1 = layout[, 1], u2 = layout[, 2], position = position), aes(u1, u2, col = position)) +
+            geom_point(size = 0.6) +
+            labs(title = title, x = NULL, y = NULL)
+    }
+
+    c(
+        map(c(5, 15, 50, 150), \(k) umap_panel(k, 0.1, paste("n_neighbors =", k))),
+        map(c(0.01, 0.25, 0.5, 0.99), \(d) umap_panel(50, d, paste("min_dist =", d)))
+    ) |>
+        wrap_plots(nrow = 2, guides = "collect") &
+        scale_color_viridis_c(breaks = 1:8, name = "Position along the line") &
+        theme(axis.text = element_blank())
+    ```
+
+31. The distances between clsuters and density of points in UMAP can be
+distorted. It can give the impression of clusters that are not actually present.
+For example, the exams data were one cloud in PCA, but UMAP with certain
+hyperparameters creates separate clumps.
+
+    ```{r}
+    #| label: fig-umap-artifacts
+    #| echo: false
+    #| fig-width: 10
+    #| fig-height: 3.2
+    #| fig-cap: "PCA and UMAP of the exams data. Color is the students overall performance."
+    marks_matrix <- scale(as.matrix(select(marks, -student)))
+    total <- rowSums(select(marks, -student))
+
+    map_panel <- function(layout, title) {
+        ggplot(tibble(u1 = layout[, 1], u2 = layout[, 2], total = total), aes(u1, u2, col = total)) +
+            geom_point(size = 1) +
+            labs(title = title, x = NULL, y = NULL)
+    }
+
+    c(
+        list(map_panel(pca$x, "PCA")),
+        map(c(3, 5, 50), \(k) map_panel(umap(marks_matrix, n_neighbors = k, seed = 1), paste("UMAP, n_neighbors =", k)))
+    ) |>
+        wrap_plots(nrow = 1, guides = "collect") &
+        scale_color_viridis_c(name = "Total mark") &
+        theme(axis.text = element_blank())
+    ```
+
+32. Both PCA and UMAP could be implemented using code from `mlr3pipelines.` They
+both start with creating a task object, which lets us ignore ID or nonnumerical
+data from the dimensionality reduction. The `preproc` command runs the actual
+algorithm, and map coordinates are stored in a `$data` field. Here is a PCA
+implementation.
+
+    ```{r}
+    #| label: mlr3-implementation
+    library(mlr3)
+    library(mlr3pipelines)
+
+    # Define a shared task object
+    marks_task <- as_task_unsupervised(marks)
+    marks_task$set_col_roles("student", remove_from = "feature")
+
+    # PCA example
+    pca_op <- po("pca", scale. = TRUE)
+    pca_out <- preproc(marks_task, pca_op)
+    pca_out$data(cols = c("student", "PC1", "PC2")) |> head(3) # scores
+    pca_op$state$rotation[, 1:2] # components
+    pca_op$state$sdev^2 / sum(pca_op$state$sdev^2) # proportion of variance explained
+    ```
+
+    Here is the comparable UMAP implementation.
+
+    ```{r}
+    #| label: umap example
+    # UMAP example
+    umap_op <- po("umap", scale = TRUE, n_neighbors = 15, min_dist = 0.1)
+    umap_out <- preproc(marks_task, umap_op)
+    umap_out$data(cols = c("student", "V1", "V2")) |> head(3)
+    ```

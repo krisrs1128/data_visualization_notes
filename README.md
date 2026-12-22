@@ -14,3 +14,5 @@
 - [Visualizing Predictions](https://krisrs1128.github.io/data_visualization_notes/notes/11-predictions.html)
 - [Dimensionality Reduction](https://krisrs1128.github.io/data_visualization_notes/notes/12-dimensionality_reduction.html)
 - [Latent Spaces](https://krisrs1128.github.io/data_visualization_notes/notes/13-latent_spaces.html)
+- [Midterm Review](https://krisrs1128.github.io/data_visualization_notes/notes/midterm_review.html)
+- [Final Review](https://krisrs1128.github.io/data_visualization_notes/notes/final_review.html)
